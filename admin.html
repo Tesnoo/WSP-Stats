@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>WSP Stats 管理者ページ | MTPR &amp; CTPR</title>
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#6B2881">
+  <meta name="theme-color" content="#0B46C8">
   <link rel="icon" href="https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,12 +15,14 @@
   <script>
     (function() {
       try {
-        document.documentElement.setAttribute('data-theme', localStorage.getItem('wsp_unified_theme') || 'light');
+        const savedTheme = localStorage.getItem('wsp_unified_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'light');
       }
       try {
-        const tab = (new URLSearchParams(window.location.search).get('tab') || '').toLowerCase();
+        const params = new URLSearchParams(window.location.search);
+        const tab = (params.get('tab') || '').toLowerCase();
         document.documentElement.setAttribute('data-mode', (tab === 'ctpr' || tab === 'casual') ? 'ctpr' : 'mtpr');
       } catch (e) {}
     })();
@@ -42,265 +44,882 @@
 
       --accent-deep: #072268;
       --accent-main: #0B46C8;
+      --accent-bright: #1D63FF;
       --accent-grad: linear-gradient(135deg, #072268 0%, #0B46C8 55%, #1D63FF 100%);
       --accent-soft: #EEF4FF;
       --accent-border: #C5D9FF;
-      --accent-glow: rgba(11, 70, 200, 0.28);
-      --brand-grad: linear-gradient(135deg, #0A46C9 0%, #6B2881 50%, #CC0A38 100%);
+      --accent-glow: rgba(11, 70, 200, 0.25);
 
-      --ok-bg: #F0FDF4; --ok-border: #86EFAC; --ok-text: #15803D;
-      --warn-bg: #FFFBEB; --warn-border: #F59E0B; --warn-text: #B45309;
-      --danger-bg: #FEF2F2; --danger-border: #EF4444; --danger-text: #B91C1C;
+      --ok-bg: #F0FDF4;
+      --ok-border: #86EFAC;
+      --ok-text: #15803D;
+      --warn-bg: #FFFBEB;
+      --warn-border: #F59E0B;
+      --warn-text: #B45309;
+      --danger-bg: #FEF2F2;
+      --danger-border: #EF4444;
+      --danger-text: #B91C1C;
     }
 
     :root[data-mode="ctpr"] {
       --bg-hover: #FFF6F8;
       --accent-deep: #8C0526;
       --accent-main: #CC0A38;
+      --accent-bright: #EF1D48;
       --accent-grad: linear-gradient(135deg, #8C0526 0%, #CC0A38 55%, #EF1D48 100%);
       --accent-soft: #FFF1F4;
       --accent-border: #FECDD7;
-      --accent-glow: rgba(204, 10, 56, 0.28);
+      --accent-glow: rgba(204, 10, 56, 0.25);
     }
 
     :root[data-theme="dark"] {
-      --bg-page: #070C1D; --bg-surface: #111930; --bg-input: #0B1124; --bg-hover: #172342;
-      --text-high: #F8FAFC; --text-main: #CBD5E1; --text-muted: #94A3B8; --border-color: #243252;
-      --card-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); --modal-bg: rgba(4, 8, 22, 0.82);
-      --accent-deep: #60A5FA; --accent-main: #3B82F6; --accent-grad: linear-gradient(135deg, #0D328A 0%, #1D5BFF 100%);
-      --accent-soft: rgba(37, 99, 235, 0.16); --accent-border: rgba(96, 165, 250, 0.38); --accent-glow: rgba(37, 99, 235, 0.4);
-      --ok-bg: rgba(34, 197, 94, 0.15); --ok-border: rgba(74, 222, 128, 0.45); --ok-text: #4ADE80;
-      --warn-bg: rgba(245, 158, 11, 0.15); --warn-border: rgba(251, 191, 36, 0.55); --warn-text: #FBBF24;
-      --danger-bg: rgba(239, 68, 68, 0.15); --danger-border: rgba(248, 113, 113, 0.55); --danger-text: #F87171;
+      --bg-page: #070C1D;
+      --bg-surface: #111930;
+      --bg-input: #0B1124;
+      --bg-hover: #172342;
+      --text-high: #F8FAFC;
+      --text-main: #CBD5E1;
+      --text-muted: #94A3B8;
+      --border-color: #243252;
+      --card-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      --card-shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.48);
+      --modal-bg: rgba(4, 8, 22, 0.82);
+
+      --accent-deep: #60A5FA;
+      --accent-main: #3B82F6;
+      --accent-bright: #2563EB;
+      --accent-grad: linear-gradient(135deg, #0D328A 0%, #1D5BFF 100%);
+      --accent-soft: rgba(37, 99, 235, 0.16);
+      --accent-border: rgba(96, 165, 250, 0.38);
+      --accent-glow: rgba(37, 99, 235, 0.4);
+
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --ok-border: rgba(74, 222, 128, 0.45);
+      --ok-text: #4ADE80;
+      --warn-bg: rgba(245, 158, 11, 0.15);
+      --warn-border: rgba(251, 191, 36, 0.55);
+      --warn-text: #FBBF24;
+      --danger-bg: rgba(239, 68, 68, 0.15);
+      --danger-border: rgba(248, 113, 113, 0.55);
+      --danger-text: #F87171;
     }
 
     :root[data-theme="dark"][data-mode="ctpr"] {
-      --bg-hover: #241428; --accent-deep: #FB7185; --accent-main: #F43F5E;
+      --bg-hover: #241428;
+      --accent-deep: #FB7185;
+      --accent-main: #F43F5E;
+      --accent-bright: #E11D48;
       --accent-grad: linear-gradient(135deg, #9B062B 0%, #EF1D48 100%);
-      --accent-soft: rgba(225, 29, 72, 0.17); --accent-border: rgba(251, 113, 133, 0.4);
+      --accent-soft: rgba(225, 29, 72, 0.17);
+      --accent-border: rgba(251, 113, 133, 0.4);
+      --accent-glow: rgba(225, 29, 72, 0.42);
     }
 
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 22px 18px 64px; background-color: var(--bg-page); color: var(--text-main); font-family: 'Noto Sans JP', sans-serif; }
+
+    body {
+      margin: 0;
+      padding: 22px 18px 64px;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
     input, button, select, textarea { font-family: inherit; }
     .hidden { display: none !important; }
 
-    .container { max-width: 1240px; margin: 0 auto; }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
 
     /* ヘッダー */
-    .top-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 18px; flex-wrap: wrap; }
-    .brand-area { display: flex; align-items: center; gap: 12px; }
-    .brand-logo { width: 50px; height: 50px; border-radius: 13px; object-fit: contain; background: #FFFFFF; padding: 4px; border: 1px solid var(--border-color); box-shadow: var(--card-shadow); }
-    .brand-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .brand-title { margin: 0; font-size: 1.38rem; font-weight: 900; color: var(--text-high); }
-    .brand-sub { font-size: 0.78rem; color: var(--text-muted); font-weight: 700; }
-    .pill-badge { display: inline-flex; align-items: center; height: 23px; padding: 0 10px 1.5px; line-height: 1; border-radius: 999px; font-size: 0.72rem; font-weight: 900; background: var(--accent-grad); color: #FFFFFF; }
-    .pill-badge.brand { background: var(--brand-grad); }
-
-    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .nav-link-btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px 1.5px;
-      line-height: 1; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-surface);
-      color: var(--text-high); font-size: 0.84rem; font-weight: 800; text-decoration: none; cursor: pointer;
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
     }
-    .nav-link-btn:hover { border-color: var(--accent-main); color: var(--accent-main); }
-    .auth-status-chip { display: inline-flex; align-items: center; height: 34px; padding: 0 12px 1.5px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok-text); }
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      object-fit: contain;
+      background: #FFFFFF;
+      padding: 4px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--card-shadow);
+      flex-shrink: 0;
+    }
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 1.38rem;
+      font-weight: 900;
+      color: var(--text-high);
+      line-height: 1.15;
+    }
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 24px;
+      padding: 0 11px;
+      line-height: 1;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      background: var(--accent-grad);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px var(--accent-glow);
+    }
 
-    .theme-switch { position: relative; display: inline-flex; align-items: center; width: 64px; height: 34px; cursor: pointer; }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 16px;
+      line-height: 1;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent-grad);
+      color: #FFFFFF;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 3px 10px var(--accent-glow);
+      transition: opacity 0.18s, transform 0.14s;
+      white-space: nowrap;
+    }
+    .btn-primary:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px;
+      line-height: 1;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-high);
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--accent-main); color: var(--accent-main); }
+    .btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-danger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 34px;
+      padding: 0 12px;
+      line-height: 1;
+      border-radius: 8px;
+      border: 1px solid var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-danger:hover { opacity: 0.88; }
+
+    /* テーマスイッチ */
+    .theme-switch { position: relative; display: inline-flex; align-items: center; width: 60px; height: 32px; cursor: pointer; }
     .theme-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
-    .theme-switch-track { position: relative; width: 100%; height: 100%; border-radius: 999px; background: var(--bg-surface); border: 1px solid var(--border-color); }
-    .theme-switch-icon { position: absolute; top: 50%; width: 15px; height: 15px; z-index: 2; pointer-events: none; }
-    .theme-switch-icon.sun { left: 16px; transform: translate(-50%, -50%); color: #FFFFFF; }
-    .theme-switch-icon.moon { right: 16px; transform: translate(50%, -50%); color: var(--text-muted); opacity: 0.7; }
-    .theme-switch input:checked + .theme-switch-track .theme-switch-icon.sun { color: var(--text-muted); opacity: 0.65; }
+    .theme-switch-track {
+      position: relative; width: 100%; height: 100%; border-radius: 999px;
+      background: var(--bg-surface); border: 1px solid var(--border-color);
+      box-shadow: var(--card-shadow);
+    }
+    .theme-switch-icon { position: absolute; top: 50%; width: 14px; height: 14px; z-index: 2; pointer-events: none; }
+    .theme-switch-icon.sun { left: 15px; transform: translate(-50%, -50%); color: #FFFFFF; }
+    .theme-switch-icon.moon { right: 15px; transform: translate(50%, -50%); color: var(--text-muted); opacity: 0.7; }
+    .theme-switch input:checked + .theme-switch-track .theme-switch-icon.sun { color: var(--text-muted); opacity: 0.6; }
     .theme-switch input:checked + .theme-switch-track .theme-switch-icon.moon { color: #FFFFFF; opacity: 1; }
-    .theme-switch-knob { position: absolute; top: 50%; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-grad); transform: translate(0, -50%); transition: transform 0.25s; z-index: 1; }
-    .theme-switch input:checked + .theme-switch-track .theme-switch-knob { transform: translate(30px, -50%); }
+    .theme-switch-knob {
+      position: absolute; top: 50%; left: 3px; width: 24px; height: 24px; border-radius: 50%;
+      background: var(--accent-grad); transform: translate(0, -50%);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); z-index: 1;
+    }
+    .theme-switch input:checked + .theme-switch-track .theme-switch-knob { transform: translate(28px, -50%); }
 
-    /* 上部コントロール */
-    .top-control-row { display: grid; grid-template-columns: minmax(420px, 440px) minmax(0, 1fr); gap: 14px; align-items: center; margin-bottom: 18px; }
-    .mode-switcher { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 13px; background: var(--bg-input); border: 1px solid var(--border-color); }
-    .mode-tab-slider { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 9px; background: var(--accent-grad); transition: transform 0.28s; z-index: 1; }
+    /* 認証ゲートカード（未ログイン時はヘッダーを隠して画面中央に単独表示） */
+    .auth-gate-wrap {
+      min-height: calc(100vh - 86px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 0;
+    }
+    .auth-gate-card {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 34px 28px 28px;
+      box-shadow: 0 14px 36px rgba(11, 21, 46, 0.09);
+      text-align: center;
+    }
+    .auth-gate-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #0A46C9 0%, #6B2881 50%, #CC0A38 100%);
+    }
+    .auth-gate-logo {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      object-fit: contain;
+      background: #FFFFFF;
+      padding: 5px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 4px 12px rgba(11, 21, 46, 0.08);
+      margin: 0 auto 14px;
+      display: block;
+    }
+    .auth-gate-title { margin: 0 0 8px; font-size: 1.18rem; font-weight: 900; color: var(--text-high); }
+    .auth-gate-desc { margin: 0 0 20px; font-size: 0.84rem; line-height: 1.6; color: var(--text-muted); font-weight: 600; }
+    .auth-error-banner {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      text-align: left;
+      white-space: pre-line;
+    }
+    .auth-oauth-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 44px;
+      padding: 0 18px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #0A46C9 0%, #6B2881 50%, #CC0A38 100%);
+      color: #FFFFFF;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(107, 40, 129, 0.28);
+      transition: opacity 0.18s ease, transform 0.14s ease;
+    }
+    .auth-oauth-btn:hover { opacity: 0.93; transform: translateY(-1px); }
+    .auth-back-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 42px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-high);
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-decoration: none;
+      transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+    }
+    .auth-back-btn:hover { border-color: var(--accent-main); color: var(--accent-main); background: var(--bg-hover); }
+
+    /* モード切替タブ＆セクションナビ */
+    .mode-switcher {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 5px;
+      border-radius: 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      margin-bottom: 14px;
+    }
+    .mode-tab-slider {
+      position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc(50% - 5px);
+      border-radius: 10px; background: var(--accent-grad); box-shadow: 0 4px 12px var(--accent-glow);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); z-index: 1;
+    }
     .mode-switcher[data-active="ctpr"] .mode-tab-slider { transform: translateX(100%); }
-    .mode-tab-btn { position: relative; z-index: 2; border: none; background: transparent; color: var(--text-muted); height: 40px; padding: 0 10px 1.5px; border-radius: 9px; font-size: 0.82rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .mode-tab-btn {
+      position: relative; z-index: 2; border: none; background: transparent; color: var(--text-muted);
+      min-height: 42px; padding: 0 12px; border-radius: 10px; font-size: 0.92rem; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
     .mode-tab-btn.active { color: #FFFFFF; }
+    .mode-tab-btn .tab-sub {
+      display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px;
+      font-size: 0.7rem; font-weight: 800; background: rgba(100, 116, 139, 0.14);
+    }
+    .mode-tab-btn.active .tab-sub { background: rgba(255, 255, 255, 0.24); color: #FFFFFF; }
 
-    .admin-nav-tabs { display: flex; gap: 6px; padding: 4px; border-radius: 13px; background: var(--bg-surface); border: 1px solid var(--border-color); box-shadow: var(--card-shadow); overflow-x: auto; }
-    .admin-nav-btn { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 40px; padding: 0 14px 1.5px; border: none; border-radius: 9px; background: transparent; color: var(--text-muted); font-size: 0.84rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
-    .admin-nav-btn.active { background: var(--accent-grad); color: #FFFFFF; }
-    .admin-nav-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 18px; padding: 0 6px 1px; border-radius: 999px; font-size: 0.68rem; font-weight: 900; background: rgba(100, 116, 139, 0.16); }
-    .admin-nav-count.has-alert { background: #F59E0B; color: #0B152E; }
+    .section-nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .nav-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .nav-tab-btn:hover { border-color: var(--accent-main); color: var(--accent-main); }
+    .nav-tab-btn.active {
+      background: var(--accent-grad);
+      color: #FFFFFF;
+      border-color: transparent;
+      box-shadow: 0 3px 10px var(--accent-glow);
+    }
+    .nav-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #F59E0B;
+      color: #0B152E;
+      font-size: 0.7rem;
+      font-weight: 900;
+    }
 
-    /* 統計カード */
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
-    .stat-card { background: var(--bg-surface); border: 1px solid var(--border-color); border-left: 4px solid var(--accent-main); border-radius: 13px; padding: 14px 16px; box-shadow: var(--card-shadow); display: flex; flex-direction: column; gap: 4px; }
-    .stat-card.warn { border-left-color: #F59E0B; }
-    .stat-card.ok { border-left-color: #22C55E; }
-    .stat-label { font-size: 0.74rem; font-weight: 800; color: var(--text-muted); }
-    .stat-value { font-size: 1.55rem; font-weight: 900; color: var(--text-high); line-height: 1.1; }
-    .stat-sub { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; }
+    /* パネル＆サマリーカード */
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: var(--card-shadow);
+      margin-bottom: 18px;
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .panel-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--text-high);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-    /* 共通パネル＆ボタン */
-    .panel { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 16px; padding: 20px 22px; box-shadow: var(--card-shadow); margin-bottom: 18px; }
-    .panel-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
-    .panel-title { margin: 0; font-size: 1.06rem; font-weight: 900; color: var(--text-high); display: flex; align-items: center; gap: 8px; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 15px;
+    }
+    .stat-label { font-size: 0.76rem; font-weight: 800; color: var(--text-muted); margin-bottom: 4px; }
+    .stat-value { font-size: 1.4rem; font-weight: 900; color: var(--text-high); line-height: 1.15; }
+    .stat-value.accent { color: var(--accent-main); }
 
-    .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 42px; padding: 0 18px 1.5px; border-radius: 10px; border: none; background: var(--accent-grad); color: #FFFFFF; font-size: 0.88rem; font-weight: 800; cursor: pointer; text-decoration: none; white-space: nowrap; }
-    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary.brand-grad { background: var(--brand-grad); }
-    .btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 15px 1.5px; border-radius: 10px; border: 1.5px solid var(--border-color); background: var(--bg-surface); color: var(--text-high); font-size: 0.86rem; font-weight: 800; cursor: pointer; text-decoration: none; white-space: nowrap; }
-    .btn-secondary:hover { border-color: var(--accent-main); color: var(--accent-main); }
-    .btn-danger-ghost { display: inline-flex; align-items: center; height: 32px; padding: 0 10px 1px; border-radius: 8px; border: 1px solid var(--border-color); background: transparent; color: var(--text-muted); font-size: 0.78rem; font-weight: 800; cursor: pointer; }
-    .text-input, .select-input, .textarea-input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--border-color); background: var(--bg-input); color: var(--text-high); font-size: 0.9rem; outline: none; }
-    .textarea-input { resize: vertical; min-height: 78px; line-height: 1.5; }
+    /* フィルタ＆テーブル */
+    .filter-toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .search-input {
+      flex: 1 1 260px;
+      height: 40px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-high);
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent-main); background: var(--bg-surface); }
+    .filter-select {
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-high);
+      font-size: 0.84rem;
+      font-weight: 700;
+      outline: none;
+    }
 
-    /* 認証ゲート */
-    .auth-gate-wrap { min-height: calc(100vh - 60px); display: flex; align-items: center; justify-content: center; padding: 20px 10px; }
-    .auth-gate-card { width: 100%; max-width: 450px; background: var(--bg-surface); border: 1px solid var(--border-color); border-top: 4px solid #6B2881; border-radius: 18px; padding: 30px 26px 26px; box-shadow: var(--card-shadow-hover); text-align: center; }
-    .auth-gate-logo { width: 60px; height: 60px; border-radius: 14px; object-fit: contain; background: #FFFFFF; padding: 5px; border: 1px solid var(--border-color); margin-bottom: 14px; }
-    .auth-gate-title { margin: 0 0 8px; font-size: 1.28rem; font-weight: 900; color: var(--text-high); }
-    .auth-gate-desc { margin: 0 0 20px; font-size: 0.85rem; color: var(--text-muted); line-height: 1.65; }
-    .auth-gate-alert { padding: 12px 14px; border-radius: 10px; background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger-text); font-size: 0.84rem; font-weight: 700; margin-bottom: 18px; text-align: left; white-space: pre-line; }
-    .auth-gate-actions { display: flex; flex-direction: column; gap: 10px; }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+    }
+    .data-table th {
+      text-align: left;
+      padding: 11px 12px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--text-muted);
+      background: var(--bg-input);
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+    .data-table td {
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: var(--bg-hover); }
 
-    /* テーブル＆カラー管理 */
-    .filter-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
-    .filter-search-box { flex: 1 1 240px; }
-    .filter-chip-group { display: flex; gap: 6px; flex-wrap: wrap; }
-    .filter-chip { height: 36px; padding: 0 12px 1.5px; border-radius: 9px; border: 1.5px solid var(--border-color); background: var(--bg-input); color: var(--text-muted); font-size: 0.8rem; font-weight: 800; cursor: pointer; }
-    .filter-chip.active { background: var(--accent-soft); border-color: var(--accent-main); color: var(--accent-deep); }
-    .player-table-wrap { overflow-x: auto; border: 1px solid var(--border-color); border-radius: 12px; }
-    .admin-table { width: 100%; border-collapse: collapse; min-width: 740px; }
-    .admin-table th { text-align: left; padding: 11px 12px; font-size: 0.78rem; font-weight: 800; color: var(--text-muted); background: var(--bg-input); border-bottom: 1px solid var(--border-color); }
-    .admin-table td { padding: 10px 12px; border-bottom: 1px solid var(--border-color); font-size: 0.88rem; vertical-align: middle; }
-    .p-name { font-weight: 900; color: var(--text-high); }
-    .p-meta { font-size: 0.74rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
-    .char-preview-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .char-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px 4px 6px; border-radius: 8px; background: var(--bg-input); border: 1px solid var(--border-color); font-size: 0.78rem; font-weight: 700; color: var(--text-high); }
-    .char-pill.is-color-pinned { border-color: var(--accent-main); background: var(--accent-soft); color: var(--accent-deep); }
-    .char-pill.is-dormant-mem { border-style: dashed; border-color: var(--accent-border); background: transparent; color: var(--text-muted); font-size: 0.72rem; padding: 4px 8px; }
-    .char-pill.is-alert { border-color: var(--danger-border); background: var(--danger-bg); color: var(--danger-text); }
-    .char-pill img { width: 24px; height: 24px; object-fit: contain; }
-    .row-edit-btn { display: inline-flex; align-items: center; height: 34px; padding: 0 13px 1.5px; border-radius: 8px; border: 1.5px solid var(--accent-border); background: var(--accent-soft); color: var(--accent-deep); font-size: 0.8rem; font-weight: 800; cursor: pointer; }
-    .row-edit-btn:hover { background: var(--accent-grad); color: #FFFFFF; border-color: transparent; }
-    .table-pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; flex-wrap: wrap; font-size: 0.82rem; color: var(--text-muted); font-weight: 700; }
+    .mono-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
 
-    /* カラー記憶モーダル専用スタイル */
-    .color-modal-note { padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent-deep); font-size: 0.78rem; font-weight: 700; line-height: 1.55; margin-bottom: 14px; }
-    .color-sec-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 8px; font-size: 0.82rem; font-weight: 900; color: var(--text-high); }
-    .color-source-pill { display: inline-flex; align-items: center; height: 22px; padding: 0 8px 1px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; }
-    .color-source-pill.is-manual { background: var(--accent-soft); border: 1px solid var(--accent-main); color: var(--accent-deep); }
-    .color-source-pill.is-auto { background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-muted); }
-    .color-source-pill.is-dormant { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); }
-    .color-add-box { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
-    .color-empty-box { padding: 14px; border-radius: 10px; border: 1px dashed var(--border-color); background: var(--bg-input); font-size: 0.78rem; color: var(--text-muted); text-align: center; }
+    .char-pills-wrap {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .char-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px 3px 5px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-high);
+      font-size: 0.75rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .char-pill img { width: 22px; height: 22px; object-fit: contain; }
+    .char-pill.is-color-pinned {
+      border-color: var(--accent-main);
+      background: var(--accent-soft);
+      color: var(--accent-deep);
+    }
+    .char-pill.is-dormant-mem {
+      border-style: dashed;
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+    .char-pill.is-nodata {
+      color: var(--text-muted);
+      font-weight: 700;
+    }
 
-    /* 集計管理 */
-    .agg-meta-strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 15px; border-radius: 12px; background: var(--bg-input); border: 1px solid var(--border-color); margin-bottom: 16px; flex-wrap: wrap; }
-    .agg-meta-pills { display: flex; gap: 8px; flex-wrap: wrap; }
-    .agg-pill { display: inline-flex; align-items: center; height: 28px; padding: 0 11px 1px; border-radius: 999px; background: var(--bg-surface); border: 1px solid var(--border-color); font-size: 0.78rem; font-weight: 800; }
-    .agg-pill.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
-    .agg-pill.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
-    .agg-list { display: flex; flex-direction: column; gap: 12px; }
-    .agg-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; border-radius: 13px; background: var(--bg-input); border: 1.5px solid var(--border-color); border-left: 5px solid #F59E0B; flex-wrap: wrap; }
-    .agg-num-badge { display: inline-flex; align-items: center; height: 28px; padding: 0 11px 1px; border-radius: 8px; background: var(--accent-grad); color: #FFFFFF; font-size: 0.92rem; font-weight: 900; }
-    .agg-clean-box { padding: 28px 20px; border-radius: 13px; background: var(--ok-bg); border: 1.5px solid var(--ok-border); color: var(--ok-text); text-align: center; font-weight: 800; }
-    .agg-manual-box { margin-top: 18px; padding: 14px 16px; border-radius: 12px; background: var(--bg-input); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    /* カラー編集モーダル */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--modal-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 18px;
+      backdrop-filter: blur(4px);
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-top: 4px solid var(--accent-main);
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: 0 20px 48px rgba(11, 21, 46, 0.34);
+    }
+    .modal-box.confirm-sm { max-width: 440px; }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .modal-title { margin: 0; font-size: 1.1rem; font-weight: 900; color: var(--text-high); }
+    .modal-close {
+      width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border-color);
+      background: var(--bg-input); color: var(--text-high); font-weight: 900; cursor: pointer;
+    }
+    .color-modal-note {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 0.78rem;
+      line-height: 1.55;
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+    .color-sec-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 14px 0 8px;
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: var(--text-high);
+    }
+    .color-slot-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 10px;
+    }
+    .color-slot-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .color-slot-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: var(--text-high);
+    }
+    .slot-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 6px;
+      background: var(--accent-grad);
+      color: #FFFFFF;
+      font-size: 0.68rem;
+      font-weight: 900;
+    }
+    .slot-tag.dormant {
+      background: #F59E0B;
+      color: #0B152E;
+    }
+    .color-grid-8 {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .color-opt-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .color-opt-btn:hover { border-color: var(--accent-main); transform: translateY(-1px); }
+    .color-opt-btn.is-selected {
+      border-color: var(--accent-main);
+      background: var(--accent-soft);
+      color: var(--accent-deep);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+    .color-opt-btn img { width: 32px; height: 32px; object-fit: contain; }
+    .color-opt-btn span { font-size: 0.68rem; font-weight: 900; line-height: 1; }
+
+    .dormant-picker-panel {
+      margin-top: 10px;
+      padding: 12px 13px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent-border);
+    }
+    .dormant-picker-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--accent-deep);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+      flex-wrap: wrap;
+    }
+
+    /* 未集計管理 */
+    .agg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .agg-card {
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-color);
+      border-left: 4px solid var(--accent-main);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .agg-card.is-upcoming { border-left-color: var(--warn-border); }
+    .agg-card-num { font-size: 1.1rem; font-weight: 900; color: var(--text-high); }
+    .agg-card-meta { font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; }
+    .manual-agg-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* start.gg リンク管理＆ツール集 */
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .hub-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-color);
+      color: var(--text-high);
+      text-decoration: none;
+      font-weight: 800;
+      transition: all 0.16s ease;
+    }
+    .hub-card:hover { border-color: var(--accent-main); background: var(--accent-soft); transform: translateY(-1px); }
+    .hub-icon {
+      width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1.05rem; font-weight: 900; background: var(--accent-grad); color: #FFFFFF; flex-shrink: 0;
+    }
+    .hub-meta { min-width: 0; }
+    .hub-title { font-size: 0.9rem; font-weight: 900; color: var(--text-high); }
+    .hub-sub { font-size: 0.74rem; color: var(--text-muted); font-weight: 700; margin-top: 2px; }
+
+    .link-status-box {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-input);
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      line-height: 1.65;
+    }
+    .link-status-box.is-ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .link-status-box.is-warn { border-color: var(--warn-border); background: var(--warn-bg); }
+    .form-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
 
     /* OGP エディタ */
-    .ogp-grid { display: grid; grid-template-columns: 1fr 1.08fr; gap: 20px; align-items: start; }
-    .ogp-form-group { margin-bottom: 12px; }
-    .ogp-label-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; font-size: 0.8rem; font-weight: 800; color: var(--text-high); }
-    .ogp-counter { font-size: 0.72rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
-    .ogp-color-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .ogp-color-chip { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-high); font-size: 0.74rem; font-weight: 800; cursor: pointer; }
-    .ogp-swatch { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
-    .ogp-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: 10px; background: var(--bg-input); border: 1px solid var(--border-color); }
-    .ogp-seg-btn { height: 34px; border: none; border-radius: 7px; background: transparent; color: var(--text-muted); font-size: 0.8rem; font-weight: 800; cursor: pointer; }
-    .ogp-seg-btn.active { background: var(--brand-grad); color: #FFFFFF; }
-    .discord-stage { border-radius: 14px; padding: 18px 16px; background: #313338; color: #DBDEE1; --dc-embed-bg: #2B2D31; --dc-link: #00A8FC; --dc-site: #B5BAC1; --dc-desc: #DBDEE1; }
-    .discord-stage[data-dtheme="light"] { background: #FFFFFF; color: #313338; border: 1px solid #E3E5E8; --dc-embed-bg: #F2F3F5; --dc-link: #006CE7; --dc-site: #4E5058; --dc-desc: #313338; }
-    .dc-embed { max-width: 460px; background: var(--dc-embed-bg); border-left: 4px solid #6B2881; border-radius: 4px; padding: 12px 14px; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: start; margin-top: 8px; }
+    .ogp-layout { display: grid; grid-template-columns: 1fr 1.1fr; gap: 18px; align-items: start; }
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 0.8rem; font-weight: 800; color: var(--text-high); margin-bottom: 4px; }
+    .form-control {
+      width: 100%; padding: 9px 12px; border-radius: 9px; border: 1.5px solid var(--border-color);
+      background: var(--bg-input); color: var(--text-high); font-size: 0.86rem; outline: none;
+    }
+    .form-control:focus { border-color: var(--accent-main); background: var(--bg-surface); }
+    .discord-stage {
+      border-radius: 12px; padding: 18px 16px; background: #313338; color: #DBDEE1;
+      font-family: 'Noto Sans JP', sans-serif;
+    }
+    .discord-stage[data-dtheme="light"] { background: #FFFFFF; color: #313338; border: 1px solid #E3E5E8; }
+    .dc-embed {
+      max-width: 440px; background: #2B2D31; border-left: 4px solid #6B2881; border-radius: 4px;
+      padding: 12px 14px; display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-top: 8px;
+    }
+    .discord-stage[data-dtheme="light"] .dc-embed { background: #F2F3F5; }
     .dc-embed.is-large { grid-template-columns: 1fr; }
-    .dc-embed-site { font-size: 0.74rem; color: var(--dc-site); margin-bottom: 3px; }
-    .dc-embed-title { font-size: 0.95rem; font-weight: 700; color: var(--dc-link); margin-bottom: 5px; }
-    .dc-embed-desc { font-size: 0.84rem; color: var(--dc-desc); white-space: pre-wrap; line-height: 1.45; }
+    .dc-embed-title { color: #00A8FC; font-weight: 800; font-size: 0.94rem; margin: 2px 0 6px; }
+    .discord-stage[data-dtheme="light"] .dc-embed-title { color: #006CE7; }
+    .dc-embed-desc { font-size: 0.82rem; white-space: pre-wrap; line-height: 1.45; }
     .dc-embed-thumb { width: 76px; height: 76px; border-radius: 6px; object-fit: cover; }
-    .dc-embed-large-img { width: 100%; max-height: 210px; border-radius: 6px; object-fit: cover; margin-top: 8px; }
-    .ogp-code-box { background: #0D1326; color: #E2E8F0; border-radius: 12px; padding: 12px 14px; font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; line-height: 1.5; overflow-x: auto; white-space: pre; margin: 12px 0; }
+    .dc-embed-large { width: 100%; max-height: 210px; border-radius: 6px; object-fit: cover; margin-top: 8px; }
+    .code-pre {
+      background: #0D1326; color: #E2E8F0; border-radius: 10px; padding: 12px 14px;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; line-height: 1.5;
+      overflow-x: auto; white-space: pre; margin: 12px 0;
+    }
 
-    /* ハブ＆ツールカード */
-    .hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
-    .hub-card { background: var(--bg-input); border: 1.5px solid var(--border-color); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
-    .hub-title { margin: 0; font-size: 0.98rem; font-weight: 900; color: var(--text-high); }
-    .hub-desc { margin: 0; font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; flex: 1; }
-    .hub-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    /* モーダル */
-    .modal-overlay { position: fixed; inset: 0; background: var(--modal-bg); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 18px; backdrop-filter: blur(4px); }
-    .modal-box { width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto; background: var(--bg-surface); border: 1px solid var(--border-color); border-top: 4px solid var(--accent-main); border-radius: 16px; padding: 22px 24px; }
-    .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
-    .modal-title { margin: 0; font-size: 1.12rem; font-weight: 900; color: var(--text-high); }
-    .modal-close-btn { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border-color); background: var(--bg-input); color: var(--text-high); font-weight: 900; cursor: pointer; }
-    .slot-editor-card { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 12px; padding: 13px 14px; margin-bottom: 12px; }
-    .slot-editor-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
-    .slot-preview-img { width: 32px; height: 32px; border-radius: 8px; background: var(--bg-surface); border: 1px solid var(--border-color); object-fit: contain; padding: 2px; }
-    .alt-color-strip { display: flex; gap: 6px; flex-wrap: wrap; }
-    .alt-btn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 44px; height: 46px; padding: 3px; border-radius: 8px; border: 1.5px solid var(--border-color); background: var(--bg-surface); color: var(--text-muted); font-size: 0.65rem; font-weight: 800; cursor: pointer; }
-    .alt-btn.selected { border-color: var(--accent-main); background: var(--accent-soft); color: var(--accent-deep); }
-    .alt-btn img { width: 26px; height: 26px; object-fit: contain; }
-    .modal-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-color); }
+    /* 改修メモ */
+    .memo-item {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-input);
+      margin-bottom: 8px;
+    }
+    .memo-item.done .memo-text { text-decoration: line-through; opacity: 0.55; }
+    .memo-text { flex: 1; font-size: 0.88rem; font-weight: 700; color: var(--text-high); word-break: break-word; }
 
     #toast {
       position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
       background: var(--bg-surface); color: var(--text-high); border: 1.5px solid var(--accent-main);
-      padding: 11px 22px 12px; border-radius: 999px; font-weight: 800; font-size: 0.88rem;
-      box-shadow: 0 10px 28px rgba(11, 21, 46, 0.25); opacity: 0; pointer-events: none;
-      transition: opacity 0.25s, transform 0.25s; z-index: 9999; max-width: 92vw; text-align: center;
+      padding: 11px 22px; border-radius: 999px; font-weight: 800; font-size: 0.86rem;
+      box-shadow: 0 10px 28px rgba(11, 21, 46, 0.28); opacity: 0; pointer-events: none;
+      transition: opacity 0.22s, transform 0.22s; z-index: 9999; max-width: 92vw; text-align: center;
     }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    @media (max-width: 1080px) { .top-control-row, .ogp-grid { grid-template-columns: 1fr; } }
-    @media (max-width: 600px) { .stats-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 860px) {
+      .ogp-layout { grid-template-columns: 1fr; }
+      .color-grid-8 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
   </style>
 </head>
 <body>
 
   <div id="toast"></div>
 
-  <!-- ファイターカラー手動記憶モーダル（Supermajor完全準拠・復活引き継ぎ対応） -->
+  <!-- 確認モーダル -->
+  <div id="confirmModal" class="modal-overlay hidden">
+    <div class="modal-box confirm-sm">
+      <div class="modal-header">
+        <h3 id="confirmTitle" class="modal-title">確認</h3>
+      </div>
+      <p id="confirmBody" style="margin:0 0 18px; font-size:0.9rem; line-height:1.65; white-space:pre-line; color:var(--text-main);"></p>
+      <div class="modal-footer" style="margin-top:0; padding-top:12px;">
+        <button id="confirmCancelBtn" type="button" class="btn-secondary">キャンセル</button>
+        <button id="confirmOkBtn" type="button" class="btn-primary">実行する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ファイターカラー記憶編集モーダル -->
   <div id="charEditModal" class="modal-overlay hidden" onclick="if(event.target===this) closeCharEditModal()">
     <div class="modal-box" role="dialog" aria-modal="true">
       <div class="modal-header">
         <div>
-          <h3 id="charEditModalTitle" class="modal-title">🎨 ファイターカラー管理</h3>
-          <div id="charEditModalSub" style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;"></div>
+          <h3 id="charModalPlayerTitle" class="modal-title">ファイターカラー記憶編集</h3>
+          <div id="charModalPlayerSub" class="mono-code" style="margin-top:3px;"></div>
         </div>
-        <button type="button" class="modal-close-btn" onclick="closeCharEditModal()">✕</button>
+        <button type="button" class="modal-close" onclick="closeCharEditModal()">✕</button>
       </div>
 
       <div class="color-modal-note">
         使用キャラは <strong>Supermajor に完全準拠</strong> します（手動でのキャラ追加は行いません）。<br>
-        設定したカラー（1P〜8P）は <code>ColorOverrides</code> へ記憶され、一時的に使用率が落ちて消えても将来再び表示された際に自動で引き継がれます。
+        設定したカラー（1P〜8P）は <code>ColorOverrides</code> へ記憶され、一時的に使用率が落ちて消えても将来再び表示された際に自動で引き継がれます。<br>
+        <strong>MTPR・CTPR 両方に出場経験がある選手は、保存時にもう一方の部門へ自動でカラー統合されます。</strong>
       </div>
 
       <div class="color-sec-heading">
-        <span>📋 現在表示中のファイター（Supermajor準拠）</span>
-        <button id="modalSupermajorSyncBtn" type="button" class="btn-secondary" style="height:30px; padding:0 10px; font-size:0.75rem;" onclick="syncCurrentModalPlayerFromSupermajor()">
-          🔄 Supermajorから再取得
-        </button>
+        <span>🎮 現在の表示キャラ（Supermajor準拠）</span>
+        <button id="syncSingleSmBtn" type="button" class="btn-secondary" style="height:30px; font-size:0.76rem;" onclick="syncCurrentModalPlayerFromSupermajor()">🔄 Supermajor から再取得</button>
       </div>
-      <div id="activeFightersColorList"></div>
+      <div id="modalCurrentSlotsArea"></div>
 
       <div class="color-sec-heading">
         <span>💾 記憶済みカラー（休止中・事前登録キャラ）</span>
       </div>
-      <div id="dormantFightersColorList"></div>
+      <div id="modalDormantSlotsArea"></div>
 
-      <div class="color-add-box">
-        <select id="preRegisterFighterSelect" class="select-input" style="flex:1 1 200px; padding:8px 10px; font-size:0.84rem;" onchange="onPreRegisterFighterChange()"></select>
+      <div style="margin-top:10px;">
+        <select id="dormantFighterSelect" class="filter-select" style="width:100%;" onchange="handleDormantSelectChange(this.value)">
+          <option value="">＋ キャラを選択してカラーを事前登録...</option>
+        </select>
+        <div id="dormantColorPickerPanel" class="dormant-picker-panel hidden"></div>
       </div>
-      <div id="preRegisterColorPickerArea" class="hidden" style="margin-top:10px;"></div>
 
       <div class="modal-footer">
         <button type="button" class="btn-secondary" onclick="closeCharEditModal()">キャンセル</button>
@@ -309,57 +928,18 @@
     </div>
   </div>
 
-  <!-- 汎用確認モーダル -->
-  <div id="adminConfirmModal" class="modal-overlay hidden">
-    <div class="modal-box" style="max-width:460px;">
-      <div class="modal-header" style="margin-bottom:10px;">
-        <h3 id="adminConfirmTitle" class="modal-title">確認</h3>
-      </div>
-      <p id="adminConfirmMsg" style="margin:0 0 18px; font-size:0.9rem; line-height:1.65; color:var(--text-main); white-space:pre-line;"></p>
-      <div style="display:flex; justify-content:flex-end; gap:10px;">
-        <button id="adminConfirmCancelBtn" type="button" class="btn-secondary" style="height:38px;">キャンセル</button>
-        <button id="adminConfirmOkBtn" type="button" class="btn-primary" style="height:38px;">実行する</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 認証ゲート（本人 cde684b6 限定） -->
-  <div id="authGateView" class="auth-gate-wrap">
-    <div class="auth-gate-card">
-      <img src="https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png" alt="WSP Stats Logo" class="auth-gate-logo">
-      <h1 class="auth-gate-title">🔐 WSP Stats 管理者ページ</h1>
-      <p id="authGateDesc" class="auth-gate-desc">管理者権限を確認しています...</p>
-      <div id="authGateAlert" class="auth-gate-alert hidden"></div>
-      <div id="authGateLoading" style="padding:14px 0; color:var(--accent-main); font-weight:800;">⏳ start.gg セッションを検証中...</div>
-      <div id="authGateActions" class="auth-gate-actions hidden">
-        <button id="gateLoginBtn" type="button" class="btn-primary brand-grad" style="width:100%;" onclick="startAdminOAuthLogin()">
-          <span>start.gg でログインして認証する</span>
-        </button>
-        <button id="gateLogoutBtn" type="button" class="btn-secondary hidden" style="width:100%;" onclick="logoutAdmin()">🚪 ログアウト</button>
-        <a id="gateBackLink" class="btn-secondary" style="width:100%;" href="./index.html?tab=mtpr">← WSP Stats に戻る</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- 管理者ページ本体 -->
-  <div id="adminAppContainer" class="container hidden">
-    <header class="top-header">
+  <div class="container">
+    <header id="adminHeader" class="top-header hidden">
       <div class="brand-area">
-        <img src="https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png" alt="WSP Stats Logo" class="brand-logo">
-        <div>
-          <div class="brand-title-row">
-            <h1 class="brand-title">WSP Stats 管理者ページ</h1>
-            <span id="headerModeBadge" class="pill-badge">MTPR</span>
-          </div>
-          <span class="brand-sub">ファイターカラー記憶・未集計管理・Discord OGP・start.gg 大会リンク統合管理</span>
+        <img src="https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png" alt="WSP Logo" class="brand-logo" onerror="this.style.display='none'">
+        <div class="brand-title-row">
+          <h1 class="brand-title">WSP Stats 管理者ページ</h1>
+          <span id="headerModeBadge" class="pill-badge">MTPR</span>
         </div>
       </div>
 
       <div class="header-actions">
-        <span id="authStatusChip" class="auth-status-chip">✅ 管理者認証済</span>
-        <a id="publicRankingLink" class="nav-link-btn" href="./index.html?tab=mtpr">🏆 WSP Stats へ戻る</a>
-        <button type="button" class="nav-link-btn" onclick="logoutAdmin()">ログアウト</button>
-        <label class="theme-switch" title="ライト / ダークモード切替">
+        <label class="theme-switch" title="ライト / ダーク切替">
           <input type="checkbox" id="themeToggleCheckbox" onchange="toggleTheme()">
           <span class="theme-switch-track">
             <span class="theme-switch-knob"></span>
@@ -367,518 +947,429 @@
             <svg class="theme-switch-icon moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
           </span>
         </label>
+        <a id="backToPublicLink" href="./index.html?tab=mtpr" class="btn-secondary">🏠 公開ページへ</a>
+        <span id="adminUserBadge" class="btn-secondary hidden" style="cursor:default;"></span>
+        <button id="adminLogoutBtn" type="button" class="btn-danger hidden" onclick="logoutAdmin()">ログアウト</button>
       </div>
     </header>
 
-    <div class="top-control-row">
-      <div id="adminModeSwitcher" class="mode-switcher" data-active="mtpr">
-        <div class="mode-tab-slider"></div>
-        <button id="modeTabMtpr" class="mode-tab-btn active" onclick="switchMode('mtpr')">SPECIAL 1on1 (MTPR)</button>
-        <button id="modeTabCtpr" class="mode-tab-btn" onclick="switchMode('ctpr')">カジュアル (CTPR)</button>
+    <!-- 認証ゲート（画面中央に単独表示） -->
+    <div id="authGateWrap" class="auth-gate-wrap">
+      <div id="authGateView" class="auth-gate-card">
+        <img src="https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png" alt="WSP Logo" class="auth-gate-logo" onerror="this.style.display='none'">
+        <h2 class="auth-gate-title">🔐 WSP Stats 管理者ページ</h2>
+        <p id="authGateDesc" class="auth-gate-desc">セッションを確認しています...</p>
+        <div id="authErrorBanner" class="auth-error-banner hidden"></div>
+        <div id="authActionButtons" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+          <button type="button" class="auth-oauth-btn" onclick="startAdminOAuthLogin()">start.gg でログインして認証する</button>
+          <a href="./index.html" class="auth-back-btn">← WSP Stats に戻る</a>
+        </div>
       </div>
-
-      <nav class="admin-nav-tabs">
-        <button id="secBtnChars" class="admin-nav-btn active" onclick="switchSection('chars')">
-          <span>🎨 キャラカラー管理</span>
-          <span id="navCountChars" class="admin-nav-count">-</span>
-        </button>
-        <button id="secBtnAggregate" class="admin-nav-btn" onclick="switchSection('aggregate')">
-          <span>📊 集計管理</span>
-          <span id="navCountAggregate" class="admin-nav-count">-</span>
-        </button>
-        <button id="secBtnOgp" class="admin-nav-btn" onclick="switchSection('ogp')">
-          <span>💬 Discord OGP</span>
-        </button>
-        <button id="secBtnHub" class="admin-nav-btn" onclick="switchSection('hub')">
-          <span>🛠️ ツール＆リンク集</span>
-        </button>
-      </nav>
     </div>
 
-    <section class="stats-grid">
-      <div class="stat-card">
-        <span class="stat-label" id="statPlayersLabel">MTPR 登録プレイヤー</span>
-        <span class="stat-value" id="statTotalPlayers">-</span>
-        <span class="stat-sub" id="statModeDesc">読み込み中...</span>
-      </div>
-      <div class="stat-card ok">
-        <span class="stat-label">ファイター登録済み</span>
-        <span class="stat-value" id="statHasChar">-</span>
-        <span class="stat-sub" id="statProtectedSub">🎨 カラー記憶中: -名</span>
-      </div>
-      <div class="stat-card warn">
-        <span class="stat-label">Supermajor 要確認</span>
-        <span class="stat-value" id="statNeedChar">-</span>
-        <span class="stat-sub">空欄 / NoData / InvalidID</span>
-      </div>
-    </section>
-
-    <!-- セクション1：キャラカラー管理 -->
-    <section id="section-chars" class="panel">
-      <div class="panel-header">
-        <h2 class="panel-title"><span>🎨 ファイターカラー管理（Supermajor完全準拠）</span><span id="charsModeBadge" class="pill-badge">MTPR</span></h2>
-        <button type="button" class="btn-secondary" onclick="loadAdminDataForMode(currentMode, true)">🔄 再取得</button>
+    <!-- 管理者メインUI -->
+    <main id="adminMainView" class="hidden">
+      <div id="adminModeSwitcher" class="mode-switcher" data-active="mtpr">
+        <div class="mode-tab-slider"></div>
+        <button id="modeBtnMtpr" type="button" class="mode-tab-btn active" onclick="switchMode('mtpr')">SPECIAL 1on1 <span class="tab-sub">MTPR</span></button>
+        <button id="modeBtnCtpr" type="button" class="mode-tab-btn" onclick="switchMode('ctpr')">カジュアルトーナメント <span class="tab-sub">CTPR</span></button>
       </div>
 
-      <div class="filter-toolbar">
-        <div class="filter-search-box">
-          <input type="text" id="playerSearchInput" class="text-input" placeholder="プレイヤー名 / Discriminator / キャラ名で検索..." oninput="playerPage=1; renderPlayerTable()">
-        </div>
-        <div class="filter-chip-group">
-          <button type="button" class="filter-chip active" data-pfilter="all" onclick="setPlayerFilterMode('all')">すべて</button>
-          <button type="button" class="filter-chip" data-pfilter="pinned" onclick="setPlayerFilterMode('pinned')">🎨 カラー記憶あり</button>
-          <button type="button" class="filter-chip" data-pfilter="missing" onclick="setPlayerFilterMode('missing')">⚠️ キャラ未取得</button>
-        </div>
-      </div>
+      <nav class="section-nav">
+        <button id="navBtn-chars" type="button" class="nav-tab-btn active" onclick="switchSection('chars')">🎨 キャラカラー管理</button>
+        <button id="navBtn-aggregate" type="button" class="nav-tab-btn" onclick="switchSection('aggregate')">📊 未集計管理 <span id="unaggNavBadge" class="nav-badge hidden">0</span></button>
+        <button id="navBtn-ogp" type="button" class="nav-tab-btn" onclick="switchSection('ogp')">💬 Discord 埋め込み</button>
+        <button id="navBtn-hub" type="button" class="nav-tab-btn" onclick="switchSection('hub')">🛠️ ツール＆リンク集</button>
+      </nav>
 
-      <div id="charsLoading" style="text-align:center; padding:34px; color:var(--accent-main); font-weight:800;">⏳ 管理データを読み込み中...</div>
-      <div id="charsTableWrap" class="player-table-wrap hidden">
-        <table class="admin-table">
-          <thead>
-            <tr>
-              <th style="width:28%;">プレイヤー / Discriminator</th>
-              <th style="width:56%;">現在のファイター（Supermajor準拠）＆ カラー記憶</th>
-              <th style="width:16%; text-align:right;">操作</th>
-            </tr>
-          </thead>
-          <tbody id="playerTableBody"></tbody>
-        </table>
-      </div>
-      <div id="charsPager" class="table-pager hidden">
-        <span id="charsPagerInfo">0件</span>
-        <div style="display:flex; gap:8px;">
-          <button id="charsPrevBtn" type="button" class="btn-secondary" style="height:32px; padding:0 12px; font-size:0.8rem;" onclick="changePlayerPage(-1)">&lt; 前へ</button>
-          <button id="charsNextBtn" type="button" class="btn-secondary" style="height:32px; padding:0 12px; font-size:0.8rem;" onclick="changePlayerPage(1)">次へ &gt;</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- セクション2：集計管理 -->
-    <section id="section-aggregate" class="panel hidden">
-      <div class="panel-header">
-        <h2 class="panel-title"><span>📊 未集計ナンバリング管理</span><span id="aggModeBadge" class="pill-badge">MTPR</span></h2>
-        <button id="aggRescanBtn" type="button" class="btn-secondary" onclick="loadUnaggregatedForMode(currentMode, true, false)">🔍 未集計を再スキャン</button>
-      </div>
-
-      <div class="agg-meta-strip">
-        <div class="agg-meta-pills">
-          <span id="aggLatestPill" class="agg-pill">EventMeta 最新回: -</span>
-          <span id="aggPendingPill" class="agg-pill">未集計: -</span>
-        </div>
-        <span id="aggCheckedAt" style="font-size:0.76rem; color:var(--text-muted);">未スキャン</span>
-      </div>
-
-      <div id="aggLoading" style="text-align:center; padding:34px; color:var(--accent-main); font-weight:800;">⏳ EventMeta と start.gg を照合中...</div>
-      <div id="aggContentArea" class="hidden">
-        <div id="aggCandidatesList" class="agg-list"></div>
-        <div class="agg-manual-box">
-          <div>
-            <div style="font-size:0.84rem; font-weight:900; color:var(--text-high);">✏️ 番号を指定して手動集計</div>
-            <div style="font-size:0.75rem; color:var(--text-muted);">EventMeta の A列末尾の1つ下に書き込み、dailyUpdate を実行します。</div>
-          </div>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <input type="number" id="manualAggNumInput" class="text-input" style="width:130px; height:38px; padding:0 12px;" placeholder="例: 256" min="1">
-            <button id="manualAggBtn" type="button" class="btn-primary" style="height:38px; font-size:0.82rem;" onclick="runManualNumberingAggregate()">この番号を集計</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- セクション3：Discord OGP ライブプレビュー＆エディタ -->
-    <section id="section-ogp" class="panel hidden">
-      <div class="panel-header">
-        <h2 class="panel-title"><span>💬 Discord 埋め込み (OGP) エディタ</span><span class="pill-badge brand">WSP Stats</span></h2>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" class="btn-secondary" style="height:32px; padding:0 11px; font-size:0.76rem;" onclick="applyOgpPreset('current')">現在の設定</button>
-          <button type="button" class="btn-secondary" style="height:32px; padding:0 11px; font-size:0.76rem;" onclick="applyOgpPreset('compact')">短文案</button>
-          <button type="button" class="btn-secondary" style="height:32px; padding:0 11px; font-size:0.76rem;" onclick="applyOgpPreset('english')">英語案</button>
-        </div>
-      </div>
-
-      <div class="ogp-grid">
-        <div>
-          <div class="ogp-form-group">
-            <div class="ogp-label-row"><label for="ogpSiteName">サイト名 (og:site_name)</label><span id="ogpCntSite" class="ogp-counter">0</span></div>
-            <input type="text" id="ogpSiteName" class="text-input" oninput="updateOgpPreview()">
-          </div>
-          <div class="ogp-form-group">
-            <div class="ogp-label-row"><label for="ogpTitle">タイトル (og:title)</label><span id="ogpCntTitle" class="ogp-counter">0</span></div>
-            <input type="text" id="ogpTitle" class="text-input" oninput="updateOgpPreview()">
-          </div>
-          <div class="ogp-form-group">
-            <div class="ogp-label-row"><label for="ogpDesc">説明文 (og:description)</label><span id="ogpCntDesc" class="ogp-counter">0</span></div>
-            <textarea id="ogpDesc" class="textarea-input" oninput="updateOgpPreview()"></textarea>
-          </div>
-          <div class="ogp-form-group">
-            <div class="ogp-label-row"><label for="ogpUrl">URL (og:url)</label></div>
-            <input type="url" id="ogpUrl" class="text-input" oninput="updateOgpPreview()">
-          </div>
-          <div class="ogp-form-group">
-            <div class="ogp-label-row"><label>左ラインカラー (theme-color)</label></div>
-            <div class="ogp-color-row">
-              <input type="color" id="ogpColorPicker" style="width:36px; height:34px; border:none; background:transparent; cursor:pointer;" oninput="syncOgpColor(this.value)">
-              <input type="text" id="ogpColorHex" class="text-input" style="width:105px; padding:6px 10px; font-family:'JetBrains Mono', monospace; font-weight:700;" maxlength="7" oninput="syncOgpColor(this.value)">
-              <button type="button" class="ogp-color-chip" onclick="syncOgpColor('#6B2881')"><span class="ogp-swatch" style="background:#6B2881;"></span>#6B2881</button>
-              <button type="button" class="ogp-color-chip" onclick="syncOgpColor('#0A46C9')"><span class="ogp-swatch" style="background:#0A46C9;"></span>#0A46C9</button>
-              <button type="button" class="ogp-color-chip" onclick="syncOgpColor('#CC0A38')"><span class="ogp-swatch" style="background:#CC0A38;"></span>#CC0A38</button>
-            </div>
-          </div>
-          <div class="ogp-form-group">
-            <div class="ogp-label-row"><label>カード形式 (twitter:card)</label></div>
-            <div class="ogp-seg">
-              <button type="button" id="ogpCardSummary" class="ogp-seg-btn active" onclick="setOgpCardType('summary')">右に小サムネ (summary)</button>
-              <button type="button" id="ogpCardLarge" class="ogp-seg-btn" onclick="setOgpCardType('summary_large_image')">下に大画像 (large)</button>
-            </div>
-          </div>
-          <div class="ogp-form-group" style="margin-bottom:0;">
-            <div class="ogp-label-row"><label for="ogpImage">画像URL (og:image)</label></div>
-            <input type="url" id="ogpImage" class="text-input" oninput="updateOgpPreview()">
-          </div>
-        </div>
-
-        <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <strong style="font-size:0.86rem; color:var(--text-high);">💬 Discord プレビュー</strong>
-            <div style="display:flex; gap:6px;">
-              <button type="button" class="btn-secondary" style="height:28px; padding:0 10px; font-size:0.74rem;" onclick="setDiscordPrevTheme('dark')">Dark</button>
-              <button type="button" class="btn-secondary" style="height:28px; padding:0 10px; font-size:0.74rem;" onclick="setDiscordPrevTheme('light')">Light</button>
-            </div>
-          </div>
-          <div id="ogpDiscordStage" class="discord-stage" data-dtheme="dark">
-            <a id="ogpPrevLink" href="https://tesnoo.github.io/WSP-Stats/" target="_blank" rel="noopener" style="color:var(--dc-link); font-size:0.88rem; text-decoration:none; word-break:break-all;"></a>
-            <div id="ogpPrevEmbed" class="dc-embed">
-              <div>
-                <div id="ogpPrevSite" class="dc-embed-site"></div>
-                <div id="ogpPrevTitle" class="dc-embed-title"></div>
-                <div id="ogpPrevDesc" class="dc-embed-desc"></div>
-                <img id="ogpPrevLargeImg" class="dc-embed-large-img" src="" alt="" style="display:none;">
-              </div>
-              <img id="ogpPrevThumb" class="dc-embed-thumb" src="" alt="">
-            </div>
-          </div>
-
-          <pre id="ogpMetaOutput" class="ogp-code-box"></pre>
+      <!-- セクション1：キャラカラー管理 -->
+      <section id="section-chars" class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title"><span>🎨 ファイターカラー管理（Supermajor完全準拠）</span><span id="charsModeBadge" class="pill-badge">MTPR</span></h2>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn-primary brand-grad" style="height:38px; font-size:0.82rem;" onclick="copyOgpMetaTags()">📋 &lt;meta&gt; タグをコピー</button>
-            <button type="button" class="btn-secondary" style="height:38px; font-size:0.82rem;" onclick="copyOgpChatSpec()">💬 チャット指示文をコピー</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- セクション4：ツール＆リンク集 -->
-    <section id="section-hub" class="panel hidden">
-      <div class="panel-header">
-        <h2 class="panel-title"><span>🛠️ 運営ツール＆クイックリンク集</span><span class="pill-badge brand">WSP Stats</span></h2>
-      </div>
-
-      <!-- 🔗 start.gg 次回/今週大会リンク管理（土曜18時自動切替＆変則大会オーバーライド） -->
-      <div class="hub-card" style="margin-bottom:16px;">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-          <h3 class="hub-title">🔗 start.gg 大会リンク管理（土曜18時JST自動切替＆変則大会アラート）</h3>
-          <button type="button" class="btn-secondary" style="height:32px; padding:0 12px; font-size:0.76rem;" onclick="fetchStartGGLinkStatus(true)">🔍 最新状態で再検証</button>
-        </div>
-
-        <div id="sggLinkStatusBox" style="padding:12px 14px; border-radius:10px; background:var(--bg-surface); border:1px solid var(--border-color); font-size:0.82rem; line-height:1.65;">
-          ⏳ start.gg リンク状態を確認中...
-        </div>
-
-        <div id="sggIrregularCandidatesBox" class="hidden" style="padding:10px 12px; border-radius:10px; background:var(--warn-bg); border:1px solid var(--warn-border); font-size:0.8rem;"></div>
-
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <input type="number" id="sggOverrideNumInput" class="text-input" style="width:110px; height:38px; padding:0 10px; font-size:0.84rem;" placeholder="番号(例:204)" min="1">
-          <input type="text" id="sggOverrideUrlInput" class="text-input" style="flex:1 1 280px; height:38px; padding:0 12px; font-size:0.84rem;" placeholder="変則大会URL (例: https://www.start.gg/tournament/weekly-smash-party-204-u-22/details)">
-          <button id="sggSaveOverrideBtn" type="button" class="btn-primary" style="height:38px; font-size:0.8rem;" onclick="saveStartGGLinkOverride()">💾 変則URLを上書き保存</button>
-          <button id="sggClearOverrideBtn" type="button" class="btn-secondary" style="height:38px; font-size:0.8rem;" onclick="clearStartGGLinkOverride()">🔄 自動判定に戻す</button>
-        </div>
-
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding-top:10px; border-top:1px dashed var(--border-color);">
-          <span style="font-size:0.76rem; font-weight:800; color:var(--text-muted);">🧪 変則大会・取得失敗アラートテスト（例: 204 や 9999）:</span>
-          <input type="number" id="sggProbeNumInput" class="text-input" style="width:120px; height:34px; padding:0 10px; font-size:0.8rem;" placeholder="例: 204" min="1">
-          <button id="sggProbeTestBtn" type="button" class="btn-secondary" style="height:34px; font-size:0.78rem;" onclick="runStartGGLinkProbeTest()">🧪 この番号で検証＆アラートテスト</button>
-        </div>
-      </div>
-
-      <div class="hub-grid">
-        <div class="hub-card">
-          <h3 class="hub-title">🏆 WSP Stats 公開ページ</h3>
-          <p class="hub-desc">MTPR / CTPR 統合公開ページおよびシーディング画面を開きます。</p>
-          <div class="hub-actions">
-            <a class="btn-primary" style="height:36px; font-size:0.82rem;" href="./index.html?tab=mtpr">MTPR を開く</a>
-            <a class="btn-secondary" style="height:36px; font-size:0.82rem;" href="./index.html?tab=ctpr">CTPR を開く</a>
+            <button id="mergeColorsBtn" type="button" class="btn-secondary" onclick="syncSharedColorsAcrossModes()" title="MTPR・CTPRの両方に出場経験がある選手のカラー記憶を相互統合します">🔗 MTPR⇔CTPR カラー統合</button>
+            <button type="button" class="btn-secondary" onclick="loadAdminDataForMode(currentMode, true)">🔄 再取得</button>
           </div>
         </div>
 
-        <div class="hub-card" style="border-color:#F59E0B;">
-          <h3 class="hub-title">🧪 DEV テスト環境（本番保護）</h3>
-          <p class="hub-desc"><code>_dev</code> シートと独立テスト用 GAS を使った安全な検証ページです。新機能の動作確認や改修テストに利用します。</p>
-          <div class="hub-actions">
-            <a class="btn-secondary" style="height:36px; font-size:0.82rem;" href="./dev.html?tab=mtpr">DEV 公開ページ</a>
-            <a class="btn-secondary" style="height:36px; font-size:0.82rem;" href="./admin_dev.html?tab=mtpr">DEV 管理者</a>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">総登録プレイヤー</div><div id="statTotalPlayers" class="stat-value">-</div></div>
+          <div class="stat-card"><div class="stat-label">キャラ表示あり</div><div id="statHasChars" class="stat-value accent">-</div></div>
+          <div class="stat-card"><div class="stat-label">カラー手動記憶済み</div><div id="statPinnedPlayers" class="stat-value">-</div></div>
+          <div class="stat-card"><div class="stat-label">未取得 / InvalidID</div><div id="statMissingChars" class="stat-value">-</div></div>
+        </div>
+
+        <div class="filter-toolbar">
+          <input id="playerSearchInput" type="text" class="search-input" placeholder="プレイヤー名・Discriminator・キャラ名で絞り込み..." oninput="renderPlayerTable()">
+          <select id="playerFilterSelect" class="filter-select" onchange="renderPlayerTable()">
+            <option value="all">すべて表示</option>
+            <option value="pinned">カラー記憶ありのみ</option>
+            <option value="missing">未取得 / InvalidID のみ</option>
+          </select>
+        </div>
+
+        <div id="playersLoadingMsg" style="text-align:center; padding:28px; color:var(--accent-main); font-weight:800;">⏳ プレイヤーデータを読み込み中...</div>
+        <div id="playersTableWrap" class="table-wrap hidden">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:22%;">プレイヤー</th>
+                <th style="width:14%;">Discriminator</th>
+                <th style="width:32%;">現在の表示キャラ (Supermajor準拠)</th>
+                <th style="width:22%;">記憶済みカラー (ColorOverrides)</th>
+                <th style="width:10%; text-align:right;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="playerTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- セクション2：未集計管理 -->
+      <section id="section-aggregate" class="panel hidden">
+        <div class="panel-header">
+          <h2 class="panel-title"><span>📊 未集計ナンバリング管理</span><span id="aggModeBadge" class="pill-badge">MTPR</span></h2>
+          <button type="button" class="btn-secondary" onclick="loadUnaggregatedForMode(currentMode, true)">🔄 最新状態をチェック</button>
+        </div>
+        <div id="aggSummaryLine" style="font-size:0.86rem; color:var(--text-muted); font-weight:700;">⏳ 確認中...</div>
+        <div id="aggCandidatesArea" class="agg-grid"></div>
+        <div id="aggUpcomingArea" style="margin-top:16px;"></div>
+
+        <div class="manual-agg-row">
+          <strong style="font-size:0.86rem; color:var(--text-high);">手動ナンバリング集計：</strong>
+          <input id="manualAggInput" type="number" min="1" class="search-input" style="flex:0 1 160px;" placeholder="例: 256">
+          <button id="manualAggBtn" type="button" class="btn-primary" onclick="runManualAggregate()">🚀 指定番号を集計</button>
+        </div>
+      </section>
+
+      <!-- セクション3：Discord 埋め込み (OGP) -->
+      <section id="section-ogp" class="panel hidden">
+        <div class="panel-header">
+          <h2 class="panel-title"><span>💬 Discord 埋め込み (OGP) プレビュー＆生成</span></h2>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-secondary" onclick="setOgpDiscordTheme('dark')">Dark</button>
+            <button type="button" class="btn-secondary" onclick="setOgpDiscordTheme('light')">Light</button>
+          </div>
+        </div>
+        <div class="ogp-layout">
+          <div>
+            <div class="form-group">
+              <label class="form-label">サイト名 (og:site_name)</label>
+              <input id="ogpSiteName" type="text" class="form-control" value="Weekly Smash Party" oninput="updateOgpPreview()">
+            </div>
+            <div class="form-group">
+              <label class="form-label">タイトル (og:title)</label>
+              <input id="ogpTitle" type="text" class="form-control" value="WSP Stats｜MTPR &amp; CTPR" oninput="updateOgpPreview()">
+            </div>
+            <div class="form-group">
+              <label class="form-label">説明文 (og:description)</label>
+              <textarea id="ogpDesc" rows="3" class="form-control" oninput="updateOgpPreview()">Weekly Smash Party（スマパ）のランキング＆シーディングサイト「WSP Stats」。
+SPECIAL 1on1(MTPR)＆カジュアルトーナメント(CTPR)の戦績・順位変動・シード管理を統合表示。</textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">左ラインカラー (theme-color) ＆ カード形式</label>
+              <div class="form-row">
+                <input id="ogpColor" type="color" value="#6B2881" style="width:42px; height:36px; border:none; cursor:pointer;" oninput="updateOgpPreview()">
+                <button type="button" class="btn-secondary" onclick="setOgpColor('#6B2881')">中間 #6B2881</button>
+                <button type="button" class="btn-secondary" onclick="setOgpColor('#0A46C9')">MTPR青</button>
+                <button type="button" class="btn-secondary" onclick="setOgpColor('#CC0A38')">CTPR赤</button>
+                <select id="ogpCardType" class="filter-select" style="height:36px;" onchange="updateOgpPreview()">
+                  <option value="summary">小サムネ (summary)</option>
+                  <option value="summary_large_image">大画像 (large)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">サムネイル画像URL (og:image)</label>
+              <input id="ogpImage" type="url" class="form-control" value="https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png" oninput="updateOgpPreview()">
+            </div>
+          </div>
+
+          <div>
+            <div id="ogpDiscordStage" class="discord-stage" data-dtheme="dark">
+              <div style="font-size:0.84rem; font-weight:800; margin-bottom:4px;">WSP 運営 <span style="font-size:0.7rem; opacity:0.65; font-weight:500;">今日 21:00</span></div>
+              <div style="color:#00A8FC; font-size:0.86rem;">https://tesnoo.github.io/WSP-Stats/</div>
+              <div id="ogpPreviewEmbed" class="dc-embed">
+                <div>
+                  <div id="ogpPrevSite" style="font-size:0.72rem; opacity:0.78;"></div>
+                  <div id="ogpPrevTitle" class="dc-embed-title"></div>
+                  <div id="ogpPrevDesc" class="dc-embed-desc"></div>
+                  <img id="ogpPrevLarge" class="dc-embed-large hidden" src="" alt="">
+                </div>
+                <img id="ogpPrevThumb" class="dc-embed-thumb" src="" alt="">
+              </div>
+            </div>
+            <pre id="ogpMetaCode" class="code-pre"></pre>
+            <button type="button" class="btn-primary" onclick="copyOgpMeta()">📋 &lt;meta&gt; タグをコピー</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- セクション4：ツール＆リンク集（start.gg リンク管理＋改修メモ） -->
+      <section id="section-hub" class="panel hidden">
+        <div class="panel-header">
+          <h2 class="panel-title"><span>🔗 start.gg 大会リンク管理（毎週土曜18時JST自動切替）</span></h2>
+          <button type="button" class="btn-secondary" onclick="loadStartGGLinkStatus(true)">🔄 今すぐ再検証</button>
+        </div>
+
+        <div id="sggLinkStatusBox" class="link-status-box">⏳ start.gg リンク状態を読み込み中...</div>
+        <div id="sggIrregularCandidatesArea" style="margin-bottom:12px;"></div>
+
+        <div style="padding:14px 16px; border-radius:12px; border:1px solid var(--border-color); background:var(--bg-input); margin-bottom:20px;">
+          <div style="font-size:0.86rem; font-weight:900; color:var(--text-high); margin-bottom:8px;">🔧 変則大会URL 手動オーバーライド設定</div>
+          <div class="form-row">
+            <input id="sggOvNumInput" type="number" min="1" class="search-input" style="flex:0 1 130px; background:var(--bg-surface);" placeholder="回号 (例: 256)">
+            <input id="sggOvUrlInput" type="text" class="search-input" style="background:var(--bg-surface);" placeholder="start.gg URL またはスラッグ（例: weekly-smash-party-204-u-22）">
+            <button type="button" class="btn-primary" onclick="saveStartGGOverride()">💾 手動URLを設定</button>
+            <button type="button" class="btn-secondary" onclick="clearStartGGOverride()">↩ 自動解決に戻す</button>
+          </div>
+          <div class="form-row" style="margin-top:10px;">
+            <input id="sggProbeNumInput" type="number" min="1" class="search-input" style="flex:0 1 180px; background:var(--bg-surface);" placeholder="テスト回号 (例: 9999)">
+            <button type="button" class="btn-secondary" onclick="testStartGGLinkAlert()">🧪 変則アラートDM テスト実行</button>
           </div>
         </div>
 
-        <div class="hub-card">
-          <h3 class="hub-title">🌐 公式外部リンク</h3>
-          <p class="hub-desc">WSP Stats に掲載している公式SNS・配信チャンネル・GitHubリポジトリ。</p>
-          <div class="hub-actions">
-            <a class="btn-secondary" style="height:36px; font-size:0.82rem;" href="https://github.com/Tesnoo/WSP-Stats" target="_blank" rel="noopener">GitHub</a>
-            <a class="btn-secondary" style="height:36px; font-size:0.82rem;" href="https://x.com/WSPsmapa" target="_blank" rel="noopener">X</a>
-            <a class="btn-secondary" style="height:36px; font-size:0.82rem;" href="https://discord.com/invite/jPUNC8ftSa" target="_blank" rel="noopener">Discord</a>
-            <a class="btn-secondary" style="height:36px; font-size:0.82rem;" href="https://www.youtube.com/channel/UCb5H3-n9s7mqsX0Fr7ADKLg" target="_blank" rel="noopener">YouTube</a>
-            <a class="btn-secondary" style="height:36px; font-size:0.82rem;" href="https://www.twitch.tv/vgbootcamp" target="_blank" rel="noopener">Twitch</a>
-          </div>
+        <div class="panel-header" style="margin-top:8px;">
+          <h2 class="panel-title"><span>🛠️ 関連ページ・運営ツール</span></h2>
         </div>
-      </div>
-    </section>
+        <div class="hub-grid" style="margin-bottom:22px;">
+          <a class="hub-card" href="./index.html?tab=mtpr" target="_blank" rel="noopener"><span class="hub-icon">M</span><div class="hub-meta"><div class="hub-title">本番 WSP Stats (MTPR)</div><div class="hub-sub">SPECIAL 1on1 公開ページ</div></div></a>
+          <a class="hub-card" href="./index.html?tab=ctpr" target="_blank" rel="noopener"><span class="hub-icon" style="background:linear-gradient(135deg,#8C0526,#EF1D48);">C</span><div class="hub-meta"><div class="hub-title">本番 WSP Stats (CTPR)</div><div class="hub-sub">カジュアルトナメ 公開ページ</div></div></a>
+          <a class="hub-card" href="./dev.html?tab=mtpr" target="_blank" rel="noopener"><span class="hub-icon" style="background:#D97706;">🧪</span><div class="hub-meta"><div class="hub-title">DEV テスト公開ページ</div><div class="hub-sub">_dev シート検証用</div></div></a>
+          <a class="hub-card" href="./admin_dev.html?tab=mtpr" target="_blank" rel="noopener"><span class="hub-icon" style="background:#B45309;">🔧</span><div class="hub-meta"><div class="hub-title">DEV テスト管理者ページ</div><div class="hub-sub">_dev 管理機能検証用</div></div></a>
+          <a class="hub-card" href="https://result-maker-sumapa.sen-smash-tools.workers.dev/" target="_blank" rel="noopener"><span class="hub-icon" style="background:linear-gradient(135deg,#16A34A,#15803D);">R</span><div class="hub-meta"><div class="hub-title">Result Maker</div><div class="hub-sub">リザルト画像生成ツール</div></div></a>
+          <a class="hub-card" href="https://shirabe-tournament-assistant.shirabe-gg.workers.dev/login/sumapa" target="_blank" rel="noopener"><span class="hub-icon" style="background:linear-gradient(135deg,#4F46E5,#7C3AED);">調</span><div class="hub-meta"><div class="hub-title">SHIRABE</div><div class="hub-sub">トナメ進行アシスタント</div></div></a>
+        </div>
+
+        <div class="panel-header">
+          <h2 class="panel-title"><span>📝 改修メモ（スプレッドシート連携）</span></h2>
+          <button id="saveMemoBtn" type="button" class="btn-primary" onclick="saveMemosToServer()">💾 メモを保存</button>
+        </div>
+        <div class="form-row" style="margin-bottom:12px;">
+          <input id="newMemoInput" type="text" class="search-input" placeholder="新しい改修メモを入力..." onkeydown="if(event.key==='Enter') addMemoItem()">
+          <button type="button" class="btn-secondary" onclick="addMemoItem()">＋ 追加</button>
+        </div>
+        <div id="memoListArea"></div>
+      </section>
+    </main>
   </div>
 
   <script>
     const MTPR_GAS_URL = "https://script.google.com/macros/s/AKfycby7LcmYBeJ4RwtlUrjLkTcU_NyDCZg1jm9R3HVXdNMJsSE2p6Bh08tn7uIlWygTqFeleQ/exec";
     const CTPR_GAS_URL = "https://script.google.com/macros/s/AKfycbwyGQVlQngplx7LhNBy30BtNFdaePW6-e8LofsUt_46lf9LZZ0Dw1fr5wTxXI3XduR3lA/exec";
-
     const ALLOWED_ADMIN_DISCRIMINATOR = "cde684b6";
     const SEED_SESSION_STORAGE_KEY = "mtpr_seed_session_token";
     const OAUTH_STATE_STORAGE_KEY  = "mtpr_oauth_state";
     const FIGHTER_BASE_URL = "https://tesnoo.github.io/WSP-MTPR/fighters";
 
     const MODE_CONFIG = {
-      mtpr: { key: "mtpr", badge: "MTPR", name: "SPECIAL 1on1 (MTPR)", gasUrl: MTPR_GAS_URL },
-      ctpr: { key: "ctpr", badge: "CTPR", name: "カジュアル (CTPR)", gasUrl: CTPR_GAS_URL }
+      mtpr: { key: "mtpr", badge: "MTPR", gasUrl: MTPR_GAS_URL },
+      ctpr: { key: "ctpr", badge: "CTPR", gasUrl: CTPR_GAS_URL }
     };
 
-    const FIGHTER_NAMES = [
-      "Banjo-Kazooie", "Bayonetta", "Bowser", "Bowser Jr.", "Byleth",
-      "Captain Falcon", "Chrom", "Cloud", "Corrin", "Daisy",
-      "Dark Pit", "Dark Samus", "Diddy Kong", "Donkey Kong", "Dr. Mario",
-      "Duck Hunt", "Falco", "Fox", "Ganondorf", "Greninja",
-      "Hero", "Ice Climbers", "Ike", "Incineroar", "Inkling",
-      "Isabelle", "Jigglypuff", "Joker", "Kazuya", "Ken",
-      "King Dedede", "King K. Rool", "Kirby", "Link", "Little Mac",
-      "Lucario", "Lucas", "Lucina", "Luigi", "Mario",
-      "Marth", "Mega Man", "Meta Knight", "Mewtwo", "Mii Brawler",
-      "Mii Gunner", "Mii Swordfighter", "Min Min", "Mr. Game & Watch", "Ness",
-      "Olimar", "Pac-Man", "Palutena", "Peach", "Pichu",
-      "Pikachu", "Piranha Plant", "Pit", "Pokemon Trainer", "Pyra & Mythra",
-      "R.O.B.", "Richter", "Ridley", "Robin", "Rosalina",
-      "Roy", "Ryu", "Samus", "Sephiroth", "Sheik",
-      "Shulk", "Simon Belmont", "Snake", "Sonic", "Sora",
-      "Steve", "Terry", "Toon Link", "Villager", "Wario",
-      "Wii Fit Trainer", "Wolf", "Yoshi", "Young Link", "Zelda",
-      "Zero Suit Samus"
+    const ALL_FIGHTERS = [
+      "Banjo-Kazooie","Bayonetta","Bowser","Bowser Jr.","Byleth","Captain Falcon","Chrom","Cloud","Corrin","Daisy",
+      "Dark Pit","Dark Samus","Diddy Kong","Donkey Kong","Dr. Mario","Duck Hunt","Falco","Fox","Ganondorf","Greninja",
+      "Hero","Ice Climbers","Ike","Incineroar","Inkling","Isabelle","Jigglypuff","Joker","Kazuya","Ken",
+      "King Dedede","King K. Rool","Kirby","Link","Little Mac","Lucario","Lucas","Lucina","Luigi","Mario",
+      "Marth","Mega Man","Meta Knight","Mewtwo","Mii Brawler","Mii Gunner","Mii Swordfighter","Min Min","Mr. Game & Watch","Ness",
+      "Olimar","Pac-Man","Palutena","Peach","Pichu","Pikachu","Piranha Plant","Pit","Pokemon Trainer","Pyra & Mythra",
+      "R.O.B.","Richter","Ridley","Robin","Rosalina","Roy","Ryu","Samus","Sephiroth","Sheik",
+      "Shulk","Simon Belmont","Snake","Sonic","Sora","Steve","Terry","Toon Link","Villager","Wario",
+      "Wii Fit Trainer","Wolf","Yoshi","Young Link","Zelda","Zero Suit Samus"
     ];
-
-    const OGP_PRESETS = {
-      current: {
-        siteName: "Weekly Smash Party",
-        title: "WSP Stats｜MTPR & CTPR",
-        desc: "Weekly Smash Party（スマパ）のランキング＆シーディングサイト「WSP Stats」。\nSPECIAL 1on1(MTPR)＆カジュアルトーナメント(CTPR)の戦績・順位変動・シード管理を統合表示。",
-        url: "https://tesnoo.github.io/WSP-Stats/",
-        color: "#6B2881",
-        cardType: "summary",
-        image: "https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png"
-      },
-      compact: {
-        siteName: "Weekly Smash Party",
-        title: "WSP Stats (MTPR / CTPR)",
-        desc: "スマパ SPECIAL 1on1 / カジュアルトーナメントの戦績・ランキング＆シーディング管理サイト",
-        url: "https://tesnoo.github.io/WSP-Stats/",
-        color: "#6B2881",
-        cardType: "summary",
-        image: "https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png"
-      },
-      english: {
-        siteName: "Weekly Smash Party",
-        title: "WSP Stats | MTPR & CTPR",
-        desc: "Official Rankings & Seeding Hub for Weekly Smash Party — SPECIAL 1on1 (MTPR) & Casual Tournament (CTPR).",
-        url: "https://tesnoo.github.io/WSP-Stats/",
-        color: "#6B2881",
-        cardType: "summary",
-        image: "https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png"
-      }
-    };
 
     let currentMode = document.documentElement.getAttribute('data-mode') === 'ctpr' ? 'ctpr' : 'mtpr';
     let currentSection = "chars";
-    let isAuthorizedSuperAdmin = false;
     const adminCache = { mtpr: null, ctpr: null };
-    const aggCache = { mtpr: null, ctpr: null };
-    let isAggregatingNow = false;
-    let playerFilterMode = "all";
-    let playerPage = 1;
-    const PLAYERS_PER_PAGE = 40;
+    const unaggCache = { mtpr: null, ctpr: null };
+    let memoItems = [];
+    let authUser = null;
+    let toastTimer = null;
+
+    // モーダル編集状態
     let editingPlayerDisc = "";
     let editingPlayerObj = null;
     let draftColorOverrides = {};
-    let pendingPreRegisterFighter = "";
-    let ogpCardType = "summary";
-    let toastTimer = null;
+    let activeDormantSelectFighter = "";
 
-    function escapeHtml(s) {
-      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
+      if (!el) return;
       el.textContent = msg;
       el.classList.add('show');
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
-    }
-
-    function copyTextSafely(text) {
-      return new Promise((resolve, reject) => {
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.setAttribute('readonly', '');
-          ta.style.position = 'fixed';
-          ta.style.top = '-9999px';
-          document.body.appendChild(ta);
-          ta.select();
-          const ok = document.execCommand('copy');
-          document.body.removeChild(ta);
-          if (ok) { resolve(); return; }
-        } catch (e) {}
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(resolve).catch(reject);
-        } else {
-          reject(new Error("コピー非対応"));
-        }
-      });
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3400);
     }
 
     function showAdminConfirm(title, message) {
       return new Promise(resolve => {
-        const modal = document.getElementById('adminConfirmModal');
-        document.getElementById('adminConfirmTitle').textContent = title;
-        document.getElementById('adminConfirmMsg').textContent = message;
+        const modal = document.getElementById('confirmModal');
+        document.getElementById('confirmTitle').textContent = title || "確認";
+        document.getElementById('confirmBody').textContent = message || "";
         modal.classList.remove('hidden');
-        const okBtn = document.getElementById('adminConfirmOkBtn');
-        const cancelBtn = document.getElementById('adminConfirmCancelBtn');
-        const done = (v) => { modal.classList.add('hidden'); okBtn.onclick = null; cancelBtn.onclick = null; resolve(v); };
+        const okBtn = document.getElementById('confirmOkBtn');
+        const cancelBtn = document.getElementById('confirmCancelBtn');
+        const done = (val) => { modal.classList.add('hidden'); okBtn.onclick = null; cancelBtn.onclick = null; resolve(val); };
         okBtn.onclick = () => done(true);
         cancelBtn.onclick = () => done(false);
       });
     }
 
     function toggleTheme() {
-      const next = document.getElementById('themeToggleCheckbox')?.checked ? 'dark' : 'light';
+      const cb = document.getElementById('themeToggleCheckbox');
+      const next = (cb && cb.checked) ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', next);
       try { localStorage.setItem('wsp_unified_theme', next); } catch (e) {}
     }
-    function syncThemeCheckbox() {
-      const cb = document.getElementById('themeToggleCheckbox');
-      if (cb) cb.checked = (document.documentElement.getAttribute('data-theme') === 'dark');
+
+    function getStoredSeedSessionToken() {
+      try { return localStorage.getItem(SEED_SESSION_STORAGE_KEY) || ""; } catch (e) { return ""; }
+    }
+
+    function clearStoredSession() {
+      try { localStorage.removeItem(SEED_SESSION_STORAGE_KEY); } catch (e) {}
     }
 
     function parseFighterSpec(raw) {
       if (!raw) return null;
-      const isProtected = String(raw).includes("★");
       const cleaned = String(raw).replace(/★/g, "").trim();
       if (!cleaned) return null;
       let name = cleaned, color = 0;
       const m = cleaned.match(/^(.*):([0-7])$/);
       if (m) { name = m[1].trim(); color = parseInt(m[2], 10); }
+      if (!name || name === "Unknown" || name === "Random Character" || name === "NoData" || name === "InvalidID") return null;
       if (name === "Pyra and Mythra") name = "Pyra & Mythra";
-      const isSpecialStatus = ["Unknown", "Random Character", "NoData", "InvalidID"].includes(name);
-      return { name, color, isProtected, isSpecialStatus };
-    }
-    function getCharIconUrl(charName, color) {
-      if (!charName) return "";
-      const folder = encodeURIComponent(String(charName).trim().replace(/\.+$/, ""));
-      return `${FIGHTER_BASE_URL}/${folder}/${(color >= 0 && color <= 7) ? color : 0}.png`;
-    }
-    function getStoredSeedSessionToken() { try { return localStorage.getItem(SEED_SESSION_STORAGE_KEY) || ""; } catch (e) { return ""; } }
-    function clearStoredSeedSessionToken() { try { localStorage.removeItem(SEED_SESSION_STORAGE_KEY); } catch (e) {} }
-
-    // =================================================================
-    // 🔐 管理者認証ゲート（本人 cde684b6 専用）
-    // =================================================================
-    function showAuthGate_(opt) {
-      isAuthorizedSuperAdmin = false;
-      document.getElementById('adminAppContainer').classList.add('hidden');
-      document.getElementById('authGateView').classList.remove('hidden');
-      document.getElementById('authGateDesc').textContent = opt?.desc || "WSP Stats 管理者ページは管理者本人専用です。start.gg でログインしてください。";
-      const alertEl = document.getElementById('authGateAlert');
-      alertEl.textContent = opt?.alert || "";
-      alertEl.classList.toggle('hidden', !opt?.alert);
-      document.getElementById('authGateLoading').classList.toggle('hidden', !opt?.loading);
-      document.getElementById('authGateActions').classList.toggle('hidden', Boolean(opt?.loading));
-      document.getElementById('gateLoginBtn').classList.toggle('hidden', Boolean(opt?.denied));
-      document.getElementById('gateLogoutBtn').classList.toggle('hidden', !opt?.denied);
+      return { name, color };
     }
 
-    async function startAdminOAuthLogin() {
-      showAuthGate_({ loading: true, desc: "start.gg 認証ページへ移動しています..." });
-      try {
-        const res = await fetch(MTPR_GAS_URL + "?action=getOAuthConfig");
-        const cfg = await res.json();
-        if (!cfg || !cfg.configured || !cfg.clientId) throw new Error(cfg?.error || "OAuth設定取得失敗");
-        const state = Math.random().toString(36).slice(2) + Date.now().toString(36);
-        try {
-          sessionStorage.setItem(OAUTH_STATE_STORAGE_KEY, state);
-          sessionStorage.setItem("wsp_oauth_return_mode", currentMode);
-          sessionStorage.setItem("wsp_oauth_return_to", "admin");
-          sessionStorage.setItem("wsp_oauth_return_section", currentSection || "chars");
-        } catch (e) {}
-        window.location.href = "https://start.gg/oauth/authorize"
-          + "?response_type=code&client_id=" + encodeURIComponent(cfg.clientId)
-          + "&scope=" + encodeURIComponent(cfg.scope || "user.identity")
-          + "&redirect_uri=" + encodeURIComponent(cfg.redirectUri || "https://tesnoo.github.io/WSP-Stats/")
-          + "&state=" + encodeURIComponent(state);
-      } catch (err) {
-        showAuthGate_({ loading: false, alert: "認証エラー: " + err.message });
+    function getFighterIconUrl(fighterName, colorNum) {
+      const folder = String(fighterName || "").trim().replace(/\.+$/, "");
+      return `${FIGHTER_BASE_URL}/${encodeURIComponent(folder)}/${Number(colorNum) || 0}.png`;
+    }
+
+    function handleFighterImgErr(img, fighterName) {
+      if (!img) return;
+      if (!img.dataset.triedFallback) {
+        img.dataset.triedFallback = "1";
+        img.src = getFighterIconUrl(fighterName, 0);
+      } else {
+        img.onerror = null;
+        img.style.visibility = "hidden";
       }
     }
 
-    function logoutAdmin() {
-      const token = getStoredSeedSessionToken();
-      clearStoredSeedSessionToken();
-      showAuthGate_({ loading: false, desc: "ログアウトしました。" });
-      if (token) {
-        fetch(MTPR_GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "logoutSeedSession", sessionToken: token }) }).catch(() => {});
-      }
-    }
-
-    function handleApiAuthError_(res) {
-      if (res && (res.authRequired || res.adminDenied)) {
-        if (res.authRequired) clearStoredSeedSessionToken();
-        showAuthGate_({ loading: false, denied: Boolean(res.adminDenied), alert: res.error || "認証が必要です。" });
+    // =================================================================
+    // 🔐 認証＆初期化
+    // =================================================================
+    function handleApiAuthError_(data) {
+      if (data && (data.authRequired || data.adminDenied)) {
+        showAuthGate_(data.error || "認証が必要です。", true);
         return true;
       }
       return false;
     }
 
-    async function verifyAdminSessionAndBoot_() {
+    function showAuthGate_(errMsg, showButtons, statusSubText) {
+      document.getElementById('adminHeader').classList.add('hidden');
+      document.getElementById('adminMainView').classList.add('hidden');
+      document.getElementById('authGateWrap').classList.remove('hidden');
+      document.getElementById('adminUserBadge').classList.add('hidden');
+      document.getElementById('adminLogoutBtn').classList.add('hidden');
+
+      const desc = document.getElementById('authGateDesc');
+      const errBanner = document.getElementById('authErrorBanner');
+      const actions = document.getElementById('authActionButtons');
+      desc.textContent = statusSubText || (showButtons
+        ? "このページは指定された管理者アカウント専用です。"
+        : "セッションを確認しています...");
+
+      if (errMsg) {
+        errBanner.textContent = errMsg;
+        errBanner.classList.remove('hidden');
+      } else {
+        errBanner.classList.add('hidden');
+      }
+      actions.classList.toggle('hidden', !showButtons);
+    }
+
+    async function startAdminOAuthLogin() {
+      showAuthGate_("", false);
+      try {
+        const res = await fetch(MTPR_GAS_URL + "?action=getOAuthConfig");
+        const cfg = await res.json();
+        if (!cfg || !cfg.configured || !cfg.clientId) throw new Error(cfg?.error || "OAuth設定取得失敗");
+
+        const state = Math.random().toString(36).slice(2) + Date.now().toString(36);
+        try {
+          sessionStorage.setItem(OAUTH_STATE_STORAGE_KEY, state);
+          sessionStorage.setItem("wsp_oauth_return_mode", currentMode);
+          sessionStorage.setItem("wsp_oauth_return_to", "admin");
+          sessionStorage.setItem("wsp_oauth_return_section", currentSection);
+        } catch (e) {}
+
+        const redirectUri = cfg.redirectUri || "https://tesnoo.github.io/WSP-Stats/";
+        window.location.href = "https://start.gg/oauth/authorize"
+          + "?response_type=code"
+          + "&client_id=" + encodeURIComponent(cfg.clientId)
+          + "&scope=" + encodeURIComponent(cfg.scope || "user.identity")
+          + "&redirect_uri=" + encodeURIComponent(redirectUri)
+          + "&state=" + encodeURIComponent(state);
+      } catch (err) {
+        showAuthGate_("ログイン開始エラー: " + err.message, true);
+      }
+    }
+
+    function logoutAdmin() {
       const token = getStoredSeedSessionToken();
-      if (!token) { showAuthGate_({ loading: false }); return; }
-      showAuthGate_({ loading: true });
+      clearStoredSession();
+      if (token) {
+        fetch(MTPR_GAS_URL, {
+          method: "POST", headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ action: "logoutSeedSession", sessionToken: token })
+        }).catch(() => {});
+      }
+      showAuthGate_("", true, "ログアウトしました。");
+    }
+
+    async function verifyAdminAccess_() {
+      const token = getStoredSeedSessionToken();
+      if (!token) {
+        showAuthGate_("", true);
+        return;
+      }
       try {
         const res = await fetch(MTPR_GAS_URL + "?action=verifySeedSession&sessionToken=" + encodeURIComponent(token));
         const data = await res.json();
         if (!data || !data.valid || !data.user) {
-          clearStoredSeedSessionToken();
-          showAuthGate_({ loading: false, alert: "セッション期限切れです。再ログインしてください。" });
+          clearStoredSession();
+          showAuthGate_("", true, "セッションの有効期限が切れました。再ログインしてください。");
           return;
         }
         const disc = String(data.user.discriminator || "").trim().toLowerCase();
         if (disc !== ALLOWED_ADMIN_DISCRIMINATOR && !data.user.isSuperAdmin) {
-          showAuthGate_({ loading: false, denied: true, alert: "管理者本人専用ページです。" });
+          showAuthGate_(`アクセス拒否：この管理者ページは指定管理者専用です。（ログイン中: ${data.user.gamerTag}）`, true);
           return;
         }
-        isAuthorizedSuperAdmin = true;
-        document.getElementById('authStatusChip').textContent = `✅ ${data.user.gamerTag || "Admin"} (${disc})`;
-        document.getElementById('authGateView').classList.add('hidden');
-        document.getElementById('adminAppContainer').classList.remove('hidden');
+        authUser = data.user;
+        document.getElementById('authGateWrap').classList.add('hidden');
+        document.getElementById('adminHeader').classList.remove('hidden');
+        document.getElementById('adminMainView').classList.remove('hidden');
+        const badge = document.getElementById('adminUserBadge');
+        badge.textContent = `👤 ${authUser.gamerTag} (Admin)`;
+        badge.classList.remove('hidden');
+        document.getElementById('adminLogoutBtn').classList.remove('hidden');
 
-        applyModeUI(currentMode);
-        switchSection(currentSection, true);
         loadAdminDataForMode(currentMode, false);
-        loadUnaggregatedForMode(currentMode, false, currentSection !== 'aggregate');
-        fetchStartGGLinkStatus(false);
+        loadUnaggregatedForMode(currentMode, false);
+        loadStartGGLinkStatus(false);
+        updateOgpPreview();
       } catch (err) {
-        showAuthGate_({ loading: false, alert: "通信エラー: " + err.message });
+        showAuthGate_("認証サーバー通信エラー: " + err.message, true);
       }
     }
 
@@ -891,200 +1382,192 @@
       document.getElementById('headerModeBadge').textContent = cfg.badge;
       document.getElementById('charsModeBadge').textContent = cfg.badge;
       document.getElementById('aggModeBadge').textContent = cfg.badge;
-      document.getElementById('statPlayersLabel').textContent = `${cfg.badge} 登録プレイヤー`;
+      document.getElementById('backToPublicLink').href = `./index.html?tab=${mode}`;
       document.getElementById('adminModeSwitcher').setAttribute('data-active', mode);
-      document.getElementById('modeTabMtpr').classList.toggle('active', mode === 'mtpr');
-      document.getElementById('modeTabCtpr').classList.toggle('active', mode === 'ctpr');
-      document.getElementById('publicRankingLink').href = `./index.html?tab=${mode}`;
-      document.getElementById('gateBackLink').href = `./index.html?tab=${mode}`;
+      document.getElementById('modeBtnMtpr').classList.toggle('active', mode === 'mtpr');
+      document.getElementById('modeBtnCtpr').classList.toggle('active', mode === 'ctpr');
+    }
+
+    function syncUrlParams_() {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('tab', currentMode);
+        url.searchParams.set('section', currentSection);
+        window.history.replaceState({}, document.title, url.toString());
+      } catch (e) {}
     }
 
     function switchMode(nextMode) {
       if (!MODE_CONFIG[nextMode] || nextMode === currentMode) return;
       currentMode = nextMode;
-      playerPage = 1;
       applyModeUI(currentMode);
-      try {
-        const u = new URL(window.location.href);
-        u.searchParams.set('tab', currentMode);
-        u.searchParams.set('section', currentSection);
-        window.history.replaceState({}, document.title, u.toString());
-      } catch (e) {}
-      if (isAuthorizedSuperAdmin) {
-        loadAdminDataForMode(currentMode, false);
-        loadUnaggregatedForMode(currentMode, false, currentSection !== 'aggregate');
-      }
+      syncUrlParams_();
+      loadAdminDataForMode(currentMode, false);
+      loadUnaggregatedForMode(currentMode, false);
     }
 
-    function switchSection(sec, skipUrl) {
+    function switchSection(sec) {
       const valid = ["chars", "aggregate", "ogp", "hub"];
-      currentSection = valid.includes(sec) ? sec : "chars";
-      valid.forEach(s => document.getElementById(`section-${s}`)?.classList.toggle('hidden', s !== currentSection));
-      document.getElementById('secBtnChars').classList.toggle('active', currentSection === 'chars');
-      document.getElementById('secBtnAggregate').classList.toggle('active', currentSection === 'aggregate');
-      document.getElementById('secBtnOgp').classList.toggle('active', currentSection === 'ogp');
-      document.getElementById('secBtnHub').classList.toggle('active', currentSection === 'hub');
-      if (!skipUrl) {
-        try {
-          const u = new URL(window.location.href);
-          u.searchParams.set('section', currentSection);
-          window.history.replaceState({}, document.title, u.toString());
-        } catch (e) {}
-      }
-      if (isAuthorizedSuperAdmin && currentSection === 'aggregate') {
-        if (aggCache[currentMode]) renderAggregateSection();
-        else loadUnaggregatedForMode(currentMode, false, false);
-      }
+      if (!valid.includes(sec)) sec = "chars";
+      currentSection = sec;
+      valid.forEach(s => {
+        document.getElementById(`section-${s}`)?.classList.toggle('hidden', s !== sec);
+        document.getElementById(`navBtn-${s}`)?.classList.toggle('active', s === sec);
+      });
+      syncUrlParams_();
+      if (sec === "aggregate" && !unaggCache[currentMode]) loadUnaggregatedForMode(currentMode, false);
+      if (sec === "hub") loadStartGGLinkStatus(false);
     }
 
     // =================================================================
-    // 🎨 キャラカラー管理（Supermajor完全準拠・ColorOverrides手動記憶）
+    // 🎨 セクション1：ファイターカラー管理（Supermajor完全準拠＋両部門自動統合）
     // =================================================================
-    async function loadAdminDataForMode(mode, forceReload) {
-      const loadEl = document.getElementById('charsLoading');
-      const wrapEl = document.getElementById('charsTableWrap');
-      const pagerEl = document.getElementById('charsPager');
-      if (!forceReload && adminCache[mode]) {
-        if (currentMode === mode) { loadEl.classList.add('hidden'); wrapEl.classList.remove('hidden'); pagerEl.classList.remove('hidden'); updateStatsCards_(); renderPlayerTable(); }
+    async function loadAdminDataForMode(mode, forceRefresh) {
+      if (!forceRefresh && adminCache[mode]) {
+        if (currentMode === mode) {
+          memoItems = adminCache[mode].memos || memoItems;
+          updateStatsCards_();
+          renderPlayerTable();
+          renderMemos();
+        }
         return;
       }
-      if (currentMode === mode) { loadEl.classList.remove('hidden'); wrapEl.classList.add('hidden'); pagerEl.classList.add('hidden'); }
+
+      if (currentMode === mode) {
+        document.getElementById('playersLoadingMsg').classList.remove('hidden');
+        document.getElementById('playersTableWrap').classList.add('hidden');
+      }
+
       try {
-        const res = await fetch(MODE_CONFIG[mode].gasUrl + "?action=getAdminData&sessionToken=" + encodeURIComponent(getStoredSeedSessionToken()));
+        const token = getStoredSeedSessionToken();
+        const res = await fetch(MODE_CONFIG[mode].gasUrl + "?action=getAdminData&sessionToken=" + encodeURIComponent(token));
         const data = await res.json();
         if (handleApiAuthError_(data)) return;
-        if (!data || data.error) throw new Error(data?.error || "取得失敗");
-        adminCache[mode] = { players: Array.isArray(data.players) ? data.players : [] };
-        if (currentMode === mode) { loadEl.classList.add('hidden'); wrapEl.classList.remove('hidden'); pagerEl.classList.remove('hidden'); updateStatsCards_(); renderPlayerTable(); }
+        if (!data || data.error) throw new Error(data?.error || "データ取得失敗");
+
+        adminCache[mode] = {
+          players: Array.isArray(data.players) ? data.players : [],
+          memos: Array.isArray(data.memos) ? data.memos : []
+        };
+        if (currentMode === mode) {
+          memoItems = adminCache[mode].memos;
+          document.getElementById('playersLoadingMsg').classList.add('hidden');
+          document.getElementById('playersTableWrap').classList.remove('hidden');
+          updateStatsCards_();
+          renderPlayerTable();
+          renderMemos();
+        }
       } catch (err) {
-        if (currentMode === mode) { loadEl.innerHTML = `<span style="color:var(--danger-text);">⚠️ 取得エラー: ${escapeHtml(err.message)}</span>`; loadEl.classList.remove('hidden'); }
+        if (currentMode === mode) {
+          document.getElementById('playersLoadingMsg').textContent = "⚠️ 読み込み失敗: " + err.message;
+        }
       }
     }
-
-    function isPlayerMissingChar_(p) { const pr = parseFighterSpec(p.main); return !pr || pr.isSpecialStatus; }
-    function getPlayerOverrideCount_(p) { return (p && p.colorOverrides && typeof p.colorOverrides === "object") ? Object.keys(p.colorOverrides).length : 0; }
 
     function updateStatsCards_() {
       const players = adminCache[currentMode]?.players || [];
-      let missing = 0, pinnedPlayers = 0, pinnedEntries = 0;
+      let hasChars = 0, pinned = 0, missing = 0;
       players.forEach(p => {
-        if (isPlayerMissingChar_(p)) missing++;
-        const ovCnt = getPlayerOverrideCount_(p);
-        if (ovCnt > 0) { pinnedPlayers++; pinnedEntries += ovCnt; }
+        const m = parseFighterSpec(p.main);
+        if (m) hasChars++; else missing++;
+        if (p.colorOverrides && Object.keys(p.colorOverrides).length > 0) pinned++;
       });
       document.getElementById('statTotalPlayers').textContent = `${players.length}名`;
-      document.getElementById('statModeDesc').textContent = MODE_CONFIG[currentMode].name;
-      document.getElementById('statHasChar').textContent = `${players.length - missing}名`;
-      document.getElementById('statProtectedSub').textContent = `🎨 カラー記憶中: ${pinnedPlayers}名 (${pinnedEntries}件)`;
-      document.getElementById('statNeedChar').textContent = `${missing}名`;
-      document.getElementById('navCountChars').textContent = String(players.length);
-    }
-
-    function setPlayerFilterMode(m) {
-      playerFilterMode = m; playerPage = 1;
-      document.querySelectorAll('.filter-chip').forEach(b => b.classList.toggle('active', b.dataset.pfilter === m));
-      renderPlayerTable();
-    }
-
-    function buildCharPill_(raw, isMain, overridesObj) {
-      if (!raw || !String(raw).trim()) return isMain ? `<span class="char-pill is-alert">⚠️ 未設定</span>` : "";
-      const p = parseFighterSpec(raw);
-      if (!p) return "";
-      if (p.isSpecialStatus) return `<span class="char-pill is-alert">⚠️ ${escapeHtml(p.name)}</span>`;
-      const isPinned = Boolean(overridesObj && overridesObj[p.name] !== undefined);
-      const cls = ["char-pill"];
-      if (isPinned) cls.push("is-color-pinned");
-      const pinMark = isPinned ? `🎨 ` : "";
-      return `<span class="${cls.join(" ")}" title="${isPinned ? `手動カラー記憶 (${p.color + 1}P)` : `Supermajor自動 (${p.color + 1}P)`}"><img src="${getCharIconUrl(p.name, p.color)}" alt="${escapeHtml(p.name)}" onerror="this.style.display='none'"><span>${pinMark}${escapeHtml(p.name)}</span></span>`;
+      document.getElementById('statHasChars').textContent = `${hasChars}名`;
+      document.getElementById('statPinnedPlayers').textContent = `${pinned}名`;
+      document.getElementById('statMissingChars').textContent = `${missing}名`;
     }
 
     function renderPlayerTable() {
-      const all = adminCache[currentMode]?.players || [];
+      const tb = document.getElementById('playerTableBody');
+      if (!tb) return;
+      const players = adminCache[currentMode]?.players || [];
       const q = (document.getElementById('playerSearchInput')?.value || "").trim().toLowerCase();
-      const list = all.filter(p => {
-        if (playerFilterMode === 'missing' && !isPlayerMissingChar_(p)) return false;
-        if (playerFilterMode === 'pinned' && getPlayerOverrideCount_(p) === 0) return false;
+      const filter = document.getElementById('playerFilterSelect')?.value || "all";
+
+      const filtered = players.filter(p => {
+        const ovKeys = Object.keys(p.colorOverrides || {});
+        const hasMain = Boolean(parseFighterSpec(p.main));
+        if (filter === "pinned" && ovKeys.length === 0) return false;
+        if (filter === "missing" && hasMain) return false;
         if (!q) return true;
-        const ovKeys = p.colorOverrides ? Object.keys(p.colorOverrides).join(" ") : "";
-        return [p.name, p.disc, p.main, p.sub1, p.sub2, ovKeys].some(v => String(v || "").toLowerCase().includes(q));
-      }).sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "ja"));
-
-      const totalPages = Math.max(1, Math.ceil(list.length / PLAYERS_PER_PAGE));
-      playerPage = Math.min(Math.max(1, playerPage), totalPages);
-      const start = (playerPage - 1) * PLAYERS_PER_PAGE;
-      const slice = list.slice(start, start + PLAYERS_PER_PAGE);
-
-      document.getElementById('playerTableBody').innerHTML = slice.length
-        ? slice.map(p => {
-            const ovObj = p.colorOverrides || {};
-            const activeNames = new Set(
-              [p.main, p.sub1, p.sub2].map(v => parseFighterSpec(v)).filter(x => x && !x.isSpecialStatus).map(x => x.name)
-            );
-            const dormantNames = Object.keys(ovObj).filter(f => !activeNames.has(f));
-            const dormantBadge = dormantNames.length > 0
-              ? `<span class="char-pill is-dormant-mem" title="復活引き継ぎ待機中: ${escapeHtml(dormantNames.join(', '))}">💾 休止中記憶 +${dormantNames.length}</span>`
-              : "";
-            return `
-              <tr>
-                <td><div class="p-name">${escapeHtml(p.name)}</div><div class="p-meta">${escapeHtml(p.disc)} / ID:${escapeHtml(p.playerId || "-")}</div></td>
-                <td><div class="char-preview-row">${[buildCharPill_(p.main, true, ovObj), buildCharPill_(p.sub1, false, ovObj), buildCharPill_(p.sub2, false, ovObj), dormantBadge].filter(Boolean).join("")}</div></td>
-                <td style="text-align:right;"><button type="button" class="row-edit-btn" data-disc="${escapeHtml(p.disc)}" onclick="openCharEditModal(this.dataset.disc)">🎨 カラー設定</button></td>
-              </tr>
-            `;
-          }).join("")
-        : `<tr><td colspan="3" style="text-align:center; padding:28px; color:var(--text-muted); font-weight:700;">該当するプレイヤーが見つかりませんでした。</td></tr>`;
-
-      document.getElementById('charsPagerInfo').textContent = list.length ? `${list.length}件中 ${start + 1}〜${Math.min(start + PLAYERS_PER_PAGE, list.length)}件` : "0件";
-      document.getElementById('charsPrevBtn').disabled = playerPage <= 1;
-      document.getElementById('charsNextBtn').disabled = playerPage >= totalPages;
-    }
-
-    function changePlayerPage(d) { playerPage += d; renderPlayerTable(); }
-
-    function populateFighterSelects_() {
-      const sel = document.getElementById('preRegisterFighterSelect');
-      if (!sel) return;
-      sel.innerHTML = `<option value="">-- 事前記憶したいファイターを選択 --</option>`
-        + FIGHTER_NAMES.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
-    }
-
-    function getActiveParsedFighters_(player) {
-      if (!player) return [];
-      const labels = ["🥇 Main", "🥈 Sub 1", "🥉 Sub 2"];
-      const raws = [player.main, player.sub1, player.sub2];
-      const list = [];
-      const seen = new Set();
-      raws.forEach((raw, idx) => {
-        const p = parseFighterSpec(raw);
-        if (p && !p.isSpecialStatus && FIGHTER_NAMES.includes(p.name) && !seen.has(p.name)) {
-          seen.add(p.name);
-          list.push({ slotLabel: labels[idx], name: p.name, currentColor: p.color });
-        }
+        const hay = [p.name, p.disc, p.main, p.sub1, p.sub2, ...ovKeys].join(" ").toLowerCase();
+        return hay.includes(q);
       });
-      return list;
+
+      if (filtered.length === 0) {
+        tb.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:28px; color:var(--text-muted); font-weight:700;">該当するプレイヤーが見つかりません。</td></tr>`;
+        return;
+      }
+
+      tb.innerHTML = filtered.slice(0, 300).map(p => {
+        const ov = p.colorOverrides || {};
+        const currentSlots = [p.main, p.sub1, p.sub2].map(parseFighterSpec).filter(Boolean);
+        const currentNamesSet = new Set(currentSlots.map(s => s.name));
+
+        let currentHtml = "";
+        if (currentSlots.length > 0) {
+          currentHtml = currentSlots.map(s => {
+            const isPinned = ov[s.name] !== undefined;
+            const c = isPinned ? ov[s.name] : s.color;
+            const safeName = escapeHtml(s.name);
+            return `<span class="char-pill ${isPinned ? 'is-color-pinned' : ''}" title="${isPinned ? '手動カラー記憶中' : 'Supermajor既定カラー'}"><img src="${getFighterIconUrl(s.name, c)}" alt="" onerror="handleFighterImgErr(this, '${safeName}')">${safeName} (${c + 1}P)</span>`;
+          }).join("");
+        } else {
+          const rawMain = String(p.main || "").trim() || "未取得";
+          currentHtml = `<span class="char-pill is-nodata">${escapeHtml(rawMain)}</span>`;
+        }
+
+        const ovEntries = Object.entries(ov);
+        let ovHtml = `<span style="color:var(--text-muted); font-size:0.78rem;">なし</span>`;
+        if (ovEntries.length > 0) {
+          ovHtml = ovEntries.map(([fname, cnum]) => {
+            const isDormant = !currentNamesSet.has(fname);
+            const safeName = escapeHtml(fname);
+            return `<span class="char-pill ${isDormant ? 'is-dormant-mem' : 'is-color-pinned'}" title="${isDormant ? '休止中（再登場時に自動復元）' : '現在表示中へ適用中'}"><img src="${getFighterIconUrl(fname, cnum)}" alt="" onerror="handleFighterImgErr(this, '${safeName}')">${safeName} ${Number(cnum) + 1}P</span>`;
+          }).join("");
+        }
+
+        return `
+          <tr>
+            <td>
+              <div style="font-weight:900; color:var(--text-high);">${escapeHtml(p.name)}</div>
+              <div class="mono-code">PID: ${escapeHtml(p.playerId || "-")}</div>
+            </td>
+            <td class="mono-code">${escapeHtml(p.disc)}</td>
+            <td><div class="char-pills-wrap">${currentHtml}</div></td>
+            <td><div class="char-pills-wrap">${ovHtml}</div></td>
+            <td style="text-align:right;">
+              <button type="button" class="btn-secondary" style="height:32px; font-size:0.78rem;" onclick="openCharEditModal('${escapeHtml(p.disc)}')">🎨 編集</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function populateDormantSelect_() {
+      const sel = document.getElementById('dormantFighterSelect');
+      if (!sel) return;
+      sel.innerHTML = `<option value="">＋ キャラを選択してカラーを事前登録...</option>`
+        + ALL_FIGHTERS.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
     }
 
     function openCharEditModal(disc) {
-      const player = (adminCache[currentMode]?.players || []).find(p => String(p.disc) === String(disc));
+      const players = adminCache[currentMode]?.players || [];
+      const player = players.find(p => String(p.disc) === String(disc));
       if (!player) return;
+
       editingPlayerDisc = String(player.disc);
       editingPlayerObj = player;
       draftColorOverrides = { ...(player.colorOverrides || {}) };
-      pendingPreRegisterFighter = "";
-      const sel = document.getElementById('preRegisterFighterSelect');
-      if (sel) sel.value = "";
-      renderPreRegisterColorPicker_();
+      activeDormantSelectFighter = "";
 
-      document.getElementById('charEditModalTitle').textContent = `🎨 ${player.name} のファイターカラー管理`;
-      document.getElementById('charEditModalSub').textContent = `${MODE_CONFIG[currentMode].badge} / Disc: ${player.disc} / Player ID: ${player.playerId || "-"}`;
+      document.getElementById('charModalPlayerTitle').textContent = `🎨 ${player.name} のカラー記憶`;
+      document.getElementById('charModalPlayerSub').textContent = `Discriminator: ${player.disc}  |  Player ID: ${player.playerId || "未登録"}`;
 
-      const syncBtn = document.getElementById('modalSupermajorSyncBtn');
-      if (syncBtn) {
-        const hasPid = Boolean(player.playerId && player.playerId !== "NoData");
-        syncBtn.disabled = !hasPid;
-      }
-
-      renderColorOverrideModalLists_();
+      populateDormantSelect_();
+      document.getElementById('dormantColorPickerPanel').classList.add('hidden');
+      renderCharEditModalContent_();
       document.getElementById('charEditModal').classList.remove('hidden');
     }
 
@@ -1092,174 +1575,151 @@
       document.getElementById('charEditModal').classList.add('hidden');
       editingPlayerDisc = "";
       editingPlayerObj = null;
-      draftColorOverrides = {};
-      pendingPreRegisterFighter = "";
-      const sel = document.getElementById('preRegisterFighterSelect');
-      if (sel) sel.value = "";
-      renderPreRegisterColorPicker_();
+      activeDormantSelectFighter = "";
     }
 
-    function buildAltColorButtonsHtml_(fighterName, selectedColor, isManual) {
-      let html = "";
-      for (let c = 0; c <= 7; c++) {
-        const pNum = c + 1;
-        const isSel = (selectedColor === c);
+    function buildColorGridHtml_(fighterName, activeColorOrNull, onPickFnName) {
+      const safeName = escapeHtml(fighterName);
+      let html = `<div class="color-grid-8">`;
+      for (let c = 0; c < 8; c++) {
+        const isSel = (activeColorOrNull !== null && Number(activeColorOrNull) === c);
         html += `
-          <button type="button" class="alt-btn ${isSel ? "selected" : ""}" data-fighter="${escapeHtml(fighterName)}" onclick="setDraftFighterColor(this.dataset.fighter, ${c})" title="${escapeHtml(fighterName)} ${pNum}P${isSel && !isManual ? ' (現在Supermajor自動)' : ''}">
-            <img src="${getCharIconUrl(fighterName, c)}" alt="${pNum}P" onerror="this.style.opacity='0.25'">
-            <span>${pNum}P</span>
+          <button type="button" class="color-opt-btn ${isSel ? 'is-selected' : ''}" data-fighter="${safeName}" data-color="${c}" onclick="${onPickFnName}(this.dataset.fighter, Number(this.dataset.color))">
+            <img src="${getFighterIconUrl(fighterName, c)}" alt="${c + 1}P" onerror="handleFighterImgErr(this, '${safeName}')">
+            <span>${c + 1}P</span>
           </button>
         `;
       }
+      html += `</div>`;
       return html;
     }
 
-    function renderColorOverrideModalLists_() {
-      const activeBox = document.getElementById('activeFightersColorList');
-      const dormantBox = document.getElementById('dormantFightersColorList');
-      if (!activeBox || !dormantBox || !editingPlayerObj) return;
+    function renderCharEditModalContent_() {
+      if (!editingPlayerObj) return;
+      const curArea = document.getElementById('modalCurrentSlotsArea');
+      const dormArea = document.getElementById('modalDormantSlotsArea');
 
-      const activeList = getActiveParsedFighters_(editingPlayerObj);
-      const activeNameSet = new Set(activeList.map(x => x.name));
+      const slots = [
+        { label: "Main", spec: parseFighterSpec(editingPlayerObj.main) },
+        { label: "Sub 1", spec: parseFighterSpec(editingPlayerObj.sub1) },
+        { label: "Sub 2", spec: parseFighterSpec(editingPlayerObj.sub2) }
+      ].filter(x => x.spec);
 
-      if (activeList.length === 0) {
-        activeBox.innerHTML = `<div class="color-empty-box">現在 Supermajor 上で表示中のファイターはありません（下から将来の登場に備えてカラーを事前記憶できます）。</div>`;
+      const currentNames = new Set(slots.map(x => x.spec.name));
+
+      if (slots.length === 0) {
+        curArea.innerHTML = `<div class="color-slot-card" style="text-align:center; color:var(--text-muted); font-size:0.84rem;">現在 Supermajor 由来の表示キャラがありません（${escapeHtml(editingPlayerObj.main || "未取得")}）。</div>`;
       } else {
-        activeBox.innerHTML = activeList.map(item => {
-          const isManual = draftColorOverrides[item.name] !== undefined;
-          const displayColor = isManual ? draftColorOverrides[item.name] : item.currentColor;
-          const statusPill = isManual
-            ? `<span class="color-source-pill is-manual">🎨 手動記憶 (${displayColor + 1}P)</span>`
-            : `<span class="color-source-pill is-auto">🌐 Supermajor自動 (${displayColor + 1}P)</span>`;
-          const resetBtn = isManual
-            ? `<button type="button" class="btn-danger-ghost" data-fighter="${escapeHtml(item.name)}" onclick="removeDraftFighterColor(this.dataset.fighter)">自動に戻す</button>`
-            : "";
+        curArea.innerHTML = slots.map(item => {
+          const fname = item.spec.name;
+          const isPinned = draftColorOverrides[fname] !== undefined;
+          const selectedColor = isPinned ? Number(draftColorOverrides[fname]) : null;
+          const safeName = escapeHtml(fname);
           return `
-            <div class="slot-editor-card">
-              <div class="slot-editor-top">
-                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                  <img class="slot-preview-img" src="${getCharIconUrl(item.name, displayColor)}" alt="${escapeHtml(item.name)}" onerror="this.style.opacity='0.25'">
-                  <span style="font-size:0.86rem; font-weight:900; color:var(--text-high);">${item.slotLabel}：${escapeHtml(item.name)}</span>
-                  ${statusPill}
+            <div class="color-slot-card">
+              <div class="color-slot-top">
+                <div class="color-slot-name">
+                  <span class="slot-tag">${item.label}</span>
+                  <span>${safeName}</span>
+                  <span style="font-size:0.74rem; color:var(--text-muted); font-weight:700;">${isPinned ? `記憶中: ${selectedColor + 1}P` : `Supermajor既定 (${item.spec.color + 1}P)`}</span>
                 </div>
-                ${resetBtn}
+                ${isPinned ? `<button type="button" class="btn-secondary" style="height:26px; font-size:0.72rem;" data-fighter="${safeName}" onclick="removeDraftColorOverride(this.dataset.fighter)">記憶解除（既定に戻す）</button>` : ""}
               </div>
-              <div class="alt-color-strip">${buildAltColorButtonsHtml_(item.name, displayColor, isManual)}</div>
+              ${buildColorGridHtml_(fname, selectedColor, "pickDraftColorOverride")}
             </div>
           `;
         }).join("");
       }
 
-      const dormantNames = Object.keys(draftColorOverrides).filter(name => !activeNameSet.has(name)).sort();
-      if (dormantNames.length === 0) {
-        dormantBox.innerHTML = `<div class="color-empty-box">休止中・事前登録のカラー記憶はありません。</div>`;
+      const dormantEntries = Object.entries(draftColorOverrides).filter(([fname]) => !currentNames.has(fname));
+      if (dormantEntries.length === 0) {
+        dormArea.innerHTML = `<div class="color-slot-card" style="text-align:center; color:var(--text-muted); font-size:0.82rem;">休止中・事前登録のカラー記憶はありません。</div>`;
       } else {
-        dormantBox.innerHTML = dormantNames.map(name => {
-          const c = draftColorOverrides[name];
+        dormArea.innerHTML = dormantEntries.map(([fname, cnum]) => {
+          const safeName = escapeHtml(fname);
           return `
-            <div class="slot-editor-card" style="border-style:dashed;">
-              <div class="slot-editor-top">
-                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                  <img class="slot-preview-img" src="${getCharIconUrl(name, c)}" alt="${escapeHtml(name)}" onerror="this.style.opacity='0.25'">
-                  <span style="font-size:0.86rem; font-weight:900; color:var(--text-high);">${escapeHtml(name)}</span>
-                  <span class="color-source-pill is-dormant">💾 記憶中 (${c + 1}P・再登場時に自動適用)</span>
+            <div class="color-slot-card">
+              <div class="color-slot-top">
+                <div class="color-slot-name">
+                  <span class="slot-tag dormant">記憶済</span>
+                  <span>${safeName}</span>
+                  <span style="font-size:0.74rem; color:var(--warn-text); font-weight:800;">${Number(cnum) + 1}P</span>
                 </div>
-                <button type="button" class="btn-danger-ghost" data-fighter="${escapeHtml(name)}" onclick="removeDraftFighterColor(this.dataset.fighter)">🗑️ 記憶を削除</button>
+                <button type="button" class="btn-danger" style="height:26px; font-size:0.72rem;" data-fighter="${safeName}" onclick="removeDraftColorOverride(this.dataset.fighter)">削除</button>
               </div>
-              <div class="alt-color-strip">${buildAltColorButtonsHtml_(name, c, true)}</div>
+              ${buildColorGridHtml_(fname, Number(cnum), "pickDraftColorOverride")}
             </div>
           `;
         }).join("");
       }
     }
 
-    function setDraftFighterColor(fighterName, colorNum) {
+    function pickDraftColorOverride(fighterName, colorNum) {
       if (!fighterName) return;
       draftColorOverrides[fighterName] = colorNum;
-      renderColorOverrideModalLists_();
+      renderCharEditModalContent_();
     }
 
-    function removeDraftFighterColor(fighterName) {
+    function removeDraftColorOverride(fighterName) {
       if (!fighterName) return;
       delete draftColorOverrides[fighterName];
-      renderColorOverrideModalLists_();
+      renderCharEditModalContent_();
     }
 
-    function onPreRegisterFighterChange() {
-      const sel = document.getElementById('preRegisterFighterSelect');
-      pendingPreRegisterFighter = sel ? sel.value : "";
-      renderPreRegisterColorPicker_();
-    }
-
-    function clearPreRegisterPicker() {
-      pendingPreRegisterFighter = "";
-      const sel = document.getElementById('preRegisterFighterSelect');
-      if (sel) sel.value = "";
-      renderPreRegisterColorPicker_();
-    }
-
-    function selectPreRegisterFighterColor(fighterName, colorNum) {
-      if (!fighterName) return;
-      draftColorOverrides[fighterName] = colorNum;
-      pendingPreRegisterFighter = "";
-      const sel = document.getElementById('preRegisterFighterSelect');
-      if (sel) sel.value = "";
-      renderPreRegisterColorPicker_();
-      renderColorOverrideModalLists_();
-      showToast(`🎨 ${fighterName} (${colorNum + 1}P) をリストへ反映しました（「保存」で確定）`);
-    }
-
-    function renderPreRegisterColorPicker_() {
-      const area = document.getElementById('preRegisterColorPickerArea');
-      if (!area) return;
-      const name = pendingPreRegisterFighter;
-      if (!name) {
-        area.classList.add('hidden');
-        area.innerHTML = "";
+    // プルダウン選択直後に 1P〜8P のカラーリストを即座に展開する
+    function handleDormantSelectChange(fighterName) {
+      const panel = document.getElementById('dormantColorPickerPanel');
+      if (!panel) return;
+      activeDormantSelectFighter = String(fighterName || "").trim();
+      if (!activeDormantSelectFighter) {
+        panel.classList.add('hidden');
+        panel.innerHTML = "";
         return;
       }
-
-      const existingColor = draftColorOverrides[name];
-      const previewColor = (existingColor !== undefined) ? existingColor : 0;
-      let btnsHtml = "";
-      for (let c = 0; c <= 7; c++) {
-        const pNum = c + 1;
-        const isSel = (existingColor === c);
-        btnsHtml += `
-          <button type="button" class="alt-btn ${isSel ? "selected" : ""}" data-fighter="${escapeHtml(name)}" onclick="selectPreRegisterFighterColor(this.dataset.fighter, ${c})" title="${escapeHtml(name)} ${pNum}P を記憶">
-            <img src="${getCharIconUrl(name, c)}" alt="${pNum}P" onerror="this.style.opacity='0.25'">
-            <span>${pNum}P</span>
-          </button>
-        `;
-      }
-
-      area.classList.remove('hidden');
-      area.innerHTML = `
-        <div class="slot-editor-card" style="border-color:var(--accent-main); background:var(--accent-soft); margin-bottom:0;">
-          <div class="slot-editor-top">
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <img class="slot-preview-img" src="${getCharIconUrl(name, previewColor)}" alt="${escapeHtml(name)}" onerror="this.style.opacity='0.25'">
-              <span style="font-size:0.86rem; font-weight:900; color:var(--text-high);">${escapeHtml(name)}</span>
-              <span class="color-source-pill is-manual">👇 カラーを選ぶと即反映</span>
-            </div>
-            <button type="button" class="btn-danger-ghost" onclick="clearPreRegisterPicker()">✕ 閉じる</button>
-          </div>
-          <div class="alt-color-strip">${btnsHtml}</div>
+      const existingColor = draftColorOverrides[activeDormantSelectFighter] !== undefined
+        ? Number(draftColorOverrides[activeDormantSelectFighter])
+        : null;
+      panel.innerHTML = `
+        <div class="dormant-picker-head">
+          <span>🎨 「${escapeHtml(activeDormantSelectFighter)}」のカラーを選択してください（クリックで即追加）</span>
+          <button type="button" class="btn-secondary" style="height:24px; padding:0 8px; font-size:0.72rem;" onclick="cancelDormantColorPicker()">閉じる</button>
         </div>
+        ${buildColorGridHtml_(activeDormantSelectFighter, existingColor, "pickDormantFighterColor")}
       `;
+      panel.classList.remove('hidden');
+    }
+
+    function pickDormantFighterColor(fighterName, colorNum) {
+      if (!fighterName) return;
+      draftColorOverrides[fighterName] = colorNum;
+      const sel = document.getElementById('dormantFighterSelect');
+      if (sel) sel.value = "";
+      cancelDormantColorPicker();
+      renderCharEditModalContent_();
+      showToast(`🎨 ${fighterName} (${colorNum + 1}P) を記憶リストに追加しました（「保存」で確定）`);
+    }
+
+    function cancelDormantColorPicker() {
+      activeDormantSelectFighter = "";
+      const panel = document.getElementById('dormantColorPickerPanel');
+      if (panel) { panel.classList.add('hidden'); panel.innerHTML = ""; }
     }
 
     async function saveColorOverrides() {
       if (!editingPlayerDisc) return;
       const btn = document.getElementById('saveCharBtn');
       btn.disabled = true; btn.textContent = "⏳ 保存中...";
+      const targetDisc = editingPlayerDisc;
+      const payloadOverrides = { ...draftColorOverrides };
+      const otherMode = currentMode === 'mtpr' ? 'ctpr' : 'mtpr';
+
       try {
         const res = await fetch(MODE_CONFIG[currentMode].gasUrl, {
           method: "POST", headers: { "Content-Type": "text/plain" },
           body: JSON.stringify({
             action: "saveColorOverrides",
-            disc: editingPlayerDisc,
-            overrides: draftColorOverrides,
+            disc: targetDisc,
+            overrides: payloadOverrides,
             sessionToken: getStoredSeedSessionToken()
           })
         });
@@ -1267,17 +1727,46 @@
         if (handleApiAuthError_(data)) return;
         if (!data || data.error) throw new Error(data?.error || "保存失敗");
 
-        const target = (adminCache[currentMode]?.players || []).find(p => String(p.disc) === editingPlayerDisc);
+        const target = (adminCache[currentMode]?.players || []).find(p => String(p.disc) === targetDisc);
         if (target) {
           target.main = data.main ?? target.main;
           target.sub1 = data.sub1 ?? target.sub1;
           target.sub2 = data.sub2 ?? target.sub2;
           target.colorOverrides = data.colorOverrides || {};
         }
+
+        // 両方に出場経験がある選手は、もう一方の部門（MTPR ⇔ CTPR）へも自動統合
+        let syncedOther = false;
+        try {
+          const otherRes = await fetch(MODE_CONFIG[otherMode].gasUrl, {
+            method: "POST", headers: { "Content-Type": "text/plain" },
+            body: JSON.stringify({
+              action: "saveColorOverrides",
+              disc: targetDisc,
+              overrides: payloadOverrides,
+              syncIfExistsOnly: true,
+              sessionToken: getStoredSeedSessionToken()
+            })
+          });
+          const otherData = await otherRes.json();
+          if (otherData && otherData.success && !otherData.skipped) {
+            syncedOther = true;
+            const otherTarget = (adminCache[otherMode]?.players || []).find(p => String(p.disc).toLowerCase() === targetDisc.toLowerCase());
+            if (otherTarget) {
+              otherTarget.main = otherData.main ?? otherTarget.main;
+              otherTarget.sub1 = otherData.sub1 ?? otherTarget.sub1;
+              otherTarget.sub2 = otherData.sub2 ?? otherTarget.sub2;
+              otherTarget.colorOverrides = otherData.colorOverrides || {};
+            }
+          }
+        } catch (syncErr) {}
+
         closeCharEditModal();
         updateStatsCards_();
         renderPlayerTable();
-        showToast("✅ ファイターカラー記憶を保存しました！");
+        showToast(syncedOther
+          ? `✅ ファイターカラー記憶を保存し、${MODE_CONFIG[otherMode].badge} へも統合反映しました！`
+          : "✅ ファイターカラー記憶を保存しました！");
       } catch (err) {
         showToast("⚠️ 保存エラー: " + err.message);
       } finally {
@@ -1285,343 +1774,272 @@
       }
     }
 
+    async function syncSharedColorsAcrossModes() {
+      const ok = await showAdminConfirm(
+        "🔗 MTPR ⇔ CTPR ファイターカラー一括統合",
+        "メイントーナメント（MTPR）とカジュアルトーナメント（CTPR）の両方に出場経験があるプレイヤーのカラー記憶を照合し、相互に統合します。\n※ 両方に異なる設定がある場合は現在開いているタブ（" + MODE_CONFIG[currentMode].badge + "）の設定を優先します。実行しますか？"
+      );
+      if (!ok) return;
+
+      const btn = document.getElementById('mergeColorsBtn');
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ 統合中..."; }
+      try {
+        const token = getStoredSeedSessionToken();
+        const [mtprRes, ctprRes] = await Promise.all([
+          fetch(MODE_CONFIG.mtpr.gasUrl + "?action=getAdminData&sessionToken=" + encodeURIComponent(token)).then(r => r.json()),
+          fetch(MODE_CONFIG.ctpr.gasUrl + "?action=getAdminData&sessionToken=" + encodeURIComponent(token)).then(r => r.json())
+        ]);
+        if (handleApiAuthError_(mtprRes) || handleApiAuthError_(ctprRes)) return;
+        if (mtprRes.error) throw new Error("MTPR取得失敗: " + mtprRes.error);
+        if (ctprRes.error) throw new Error("CTPR取得失敗: " + ctprRes.error);
+
+        const mtprPlayers = Array.isArray(mtprRes.players) ? mtprRes.players : [];
+        const ctprPlayers = Array.isArray(ctprRes.players) ? ctprRes.players : [];
+        adminCache.mtpr = { players: mtprPlayers, memos: mtprRes.memos || [] };
+        adminCache.ctpr = { players: ctprPlayers, memos: ctprRes.memos || [] };
+
+        const ctprMap = {};
+        ctprPlayers.forEach(p => { if (p.disc) ctprMap[String(p.disc).trim().toLowerCase()] = p; });
+
+        const primaryIsMtpr = (currentMode === 'mtpr');
+        const equalOv = (a, b) => {
+          const ka = Object.keys(a || {}).sort();
+          const kb = Object.keys(b || {}).sort();
+          if (ka.length !== kb.length) return false;
+          return ka.every((k, i) => k === kb[i] && Number(a[k]) === Number(b[k]));
+        };
+
+        let syncedPlayers = 0;
+        for (const mp of mtprPlayers) {
+          const dKey = String(mp.disc || "").trim().toLowerCase();
+          const cp = ctprMap[dKey];
+          if (!cp) continue;
+
+          const mOv = mp.colorOverrides || {};
+          const cOv = cp.colorOverrides || {};
+          if (Object.keys(mOv).length === 0 && Object.keys(cOv).length === 0) continue;
+
+          const merged = primaryIsMtpr ? { ...cOv, ...mOv } : { ...mOv, ...cOv };
+          const needM = !equalOv(mOv, merged);
+          const needC = !equalOv(cOv, merged);
+          if (!needM && !needC) continue;
+
+          if (needM) {
+            const rM = await fetch(MODE_CONFIG.mtpr.gasUrl, {
+              method: "POST", headers: { "Content-Type": "text/plain" },
+              body: JSON.stringify({ action: "saveColorOverrides", disc: mp.disc, overrides: merged, syncIfExistsOnly: true, sessionToken: token })
+            }).then(r => r.json());
+            if (rM && rM.success) {
+              mp.main = rM.main ?? mp.main; mp.sub1 = rM.sub1 ?? mp.sub1; mp.sub2 = rM.sub2 ?? mp.sub2;
+              mp.colorOverrides = rM.colorOverrides || merged;
+            }
+          }
+          if (needC) {
+            const rC = await fetch(MODE_CONFIG.ctpr.gasUrl, {
+              method: "POST", headers: { "Content-Type": "text/plain" },
+              body: JSON.stringify({ action: "saveColorOverrides", disc: cp.disc, overrides: merged, syncIfExistsOnly: true, sessionToken: token })
+            }).then(r => r.json());
+            if (rC && rC.success) {
+              cp.main = rC.main ?? cp.main; cp.sub1 = rC.sub1 ?? cp.sub1; cp.sub2 = rC.sub2 ?? cp.sub2;
+              cp.colorOverrides = rC.colorOverrides || merged;
+            }
+          }
+          syncedPlayers++;
+        }
+
+        updateStatsCards_();
+        renderPlayerTable();
+        showToast(syncedPlayers > 0
+          ? `✅ 両部門出場者 ${syncedPlayers}名 のファイターカラーを統合しました！`
+          : "✅ MTPR と CTPR のカラー記憶はすでに一致しています");
+      } catch (err) {
+        showToast("⚠️ カラー統合エラー: " + err.message);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "🔗 MTPR⇔CTPR カラー統合"; }
+      }
+    }
+
     async function syncCurrentModalPlayerFromSupermajor() {
       if (!editingPlayerDisc) return;
-      const btn = document.getElementById('modalSupermajorSyncBtn');
-      if (btn) { btn.disabled = true; btn.textContent = "⏳ 取得中..."; }
+      const btn = document.getElementById('syncSingleSmBtn');
+      btn.disabled = true; btn.textContent = "⏳ 取得中...";
       try {
         const res = await fetch(MODE_CONFIG[currentMode].gasUrl, {
           method: "POST", headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({
-            action: "syncSinglePlayerFighters",
-            disc: editingPlayerDisc,
-            sessionToken: getStoredSeedSessionToken()
-          })
+          body: JSON.stringify({ action: "syncSinglePlayerFighters", disc: editingPlayerDisc, sessionToken: getStoredSeedSessionToken() })
         });
         const data = await res.json();
         if (handleApiAuthError_(data)) return;
-        if (!data || data.error) throw new Error(data?.error || "Supermajor取得失敗");
+        if (!data || data.error) throw new Error(data?.error || "再取得失敗");
 
         if (editingPlayerObj) {
           editingPlayerObj.main = data.main ?? "";
           editingPlayerObj.sub1 = data.sub1 ?? "";
           editingPlayerObj.sub2 = data.sub2 ?? "";
-          editingPlayerObj.colorOverrides = data.colorOverrides || {};
         }
-        renderColorOverrideModalLists_();
+        renderCharEditModalContent_();
         updateStatsCards_();
         renderPlayerTable();
-        showToast(`✅ Supermajor (${data.source || "-"}) から再取得し、記憶カラーを適用しました！`);
+        showToast(`✅ Supermajor (${data.source || "latest"}) から最新キャラを再取得しました！`);
       } catch (err) {
-        showToast("⚠️ 再取得エラー: " + err.message);
+        showToast("⚠️ Supermajor 再取得エラー: " + err.message);
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = "🔄 Supermajorから再取得"; }
+        btn.disabled = false; btn.textContent = "🔄 Supermajor から再取得";
       }
     }
 
     // =================================================================
-    // 📊 集計管理
+    // 📊 セクション2：未集計管理
     // =================================================================
-    async function loadUnaggregatedForMode(mode, forceReload, silent) {
-      const loadEl = document.getElementById('aggLoading');
-      const contentEl = document.getElementById('aggContentArea');
-      if (!forceReload && aggCache[mode]) {
-        if (currentMode === mode) { updateAggBadge_(aggCache[mode]); if (!silent) renderAggregateSection(); }
+    async function loadUnaggregatedForMode(mode, forceRefresh) {
+      if (!forceRefresh && unaggCache[mode]) {
+        if (currentMode === mode) renderUnaggregated_(unaggCache[mode]);
         return;
       }
-      if (currentMode === mode && !silent) { loadEl.classList.remove('hidden'); contentEl.classList.add('hidden'); }
+      if (currentMode === mode) {
+        document.getElementById('aggSummaryLine').textContent = `⏳ ${MODE_CONFIG[mode].badge} の未集計ナンバリングを確認中...`;
+      }
       try {
         const res = await fetch(MODE_CONFIG[mode].gasUrl + "?action=getUnaggregatedEvents&sessionToken=" + encodeURIComponent(getStoredSeedSessionToken()));
         const data = await res.json();
         if (handleApiAuthError_(data)) return;
-        if (!data || data.error) throw new Error(data?.error || "スキャン失敗");
-        aggCache[mode] = data;
-        if (currentMode === mode) { updateAggBadge_(data); if (!silent || currentSection === 'aggregate') renderAggregateSection(); }
+        if (!data || data.error) throw new Error(data?.error || "取得失敗");
+        unaggCache[mode] = data;
+        if (currentMode === mode) renderUnaggregated_(data);
       } catch (err) {
-        if (currentMode === mode && !silent) { loadEl.innerHTML = `<span style="color:var(--danger-text);">⚠️ ${escapeHtml(err.message)}</span>`; loadEl.classList.remove('hidden'); }
+        if (currentMode === mode) document.getElementById('aggSummaryLine').textContent = "⚠️ 確認エラー: " + err.message;
       }
     }
 
-    function updateAggBadge_(st) {
-      const b = document.getElementById('navCountAggregate');
-      const cnt = st?.candidates?.length || 0;
-      b.textContent = String(cnt);
-      b.classList.toggle('has-alert', cnt > 0);
-    }
+    function renderUnaggregated_(info) {
+      const candidates = info.candidates || [];
+      const upcoming = info.upcoming || [];
+      const badge = document.getElementById('unaggNavBadge');
+      badge.textContent = String(candidates.length);
+      badge.classList.toggle('hidden', candidates.length === 0);
 
-    function renderAggregateSection() {
-      const st = aggCache[currentMode];
-      if (!st) return;
-      document.getElementById('aggLoading').classList.add('hidden');
-      document.getElementById('aggContentArea').classList.remove('hidden');
-      const cands = st.candidates || [];
-      document.getElementById('aggLatestPill').textContent = `EventMeta 最新回: #${st.latestMetaNum || "-"}`;
-      const pp = document.getElementById('aggPendingPill');
-      pp.textContent = cands.length ? `未集計: ${cands.length}件` : "未集計: 0件";
-      pp.className = "agg-pill " + (cands.length ? "warn" : "ok");
-      document.getElementById('aggCheckedAt').textContent = st.checkedAt ? `最終確認: ${st.checkedAt}` : "";
-      document.getElementById('aggCandidatesList').innerHTML = cands.length
-        ? cands.map(c => `
-            <div class="agg-card">
-              <div>
-                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                  <span class="agg-num-badge">#${escapeHtml(c.numbering)}</span>
-                  <strong>${escapeHtml(c.eventName)}</strong>
-                </div>
-                <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">📅 ${escapeHtml(c.dateStr || "-")} / 👥 ${escapeHtml(c.entrants || 0)}人 / ${escapeHtml(c.statusLabel || "")}</div>
-              </div>
-              <button type="button" class="btn-primary" style="height:40px; font-size:0.84rem;" ${isAggregatingNow ? "disabled" : ""} onclick="executeAggregateNumbering(${Number(c.numbering)}, this)">📊 このナンバリングを集計する</button>
+      document.getElementById('aggSummaryLine').innerHTML =
+        `シート最新回：<strong>#${escapeHtml(info.latestMetaNum || "-")}</strong> ／ 未集計候補：<strong>${candidates.length}件</strong> ／ 最終確認：${escapeHtml(info.checkedAt || "-")}`;
+
+      const candArea = document.getElementById('aggCandidatesArea');
+      if (candidates.length === 0) {
+        candArea.innerHTML = `<div style="grid-column:1/-1; padding:18px; border-radius:12px; background:var(--ok-bg); border:1px solid var(--ok-border); color:var(--ok-text); font-weight:800;">✅ 現在、未集計の終了済み大会はありません。</div>`;
+      } else {
+        candArea.innerHTML = candidates.map(c => `
+          <div class="agg-card">
+            <div class="agg-card-num">#${escapeHtml(c.numbering)} ${escapeHtml(c.eventName)}</div>
+            <div class="agg-card-meta">開催日: ${escapeHtml(c.dateStr || "-")} / 参加: ${escapeHtml(c.entrants)}人<br>状態: ${escapeHtml(c.statusLabel)}</div>
+            <div style="display:flex; gap:8px; margin-top:4px; flex-wrap:wrap;">
+              <button type="button" class="btn-primary" style="flex:1;" onclick="executeAggregateNumbering(${Number(c.numbering)})">🚀 このナンバリングを集計する</button>
+              <a href="${escapeHtml(c.url)}" target="_blank" rel="noopener" class="btn-secondary">start.gg ↗</a>
             </div>
-          `).join("")
-        : `<div class="agg-clean-box">✅ 未集計の完了済みナンバリングはありません</div>`;
+          </div>
+        `).join("");
+      }
+
+      const upArea = document.getElementById('aggUpcomingArea');
+      if (upcoming.length > 0) {
+        upArea.innerHTML = `<div style="font-size:0.84rem; font-weight:900; color:var(--text-high); margin-bottom:8px;">🕒 進行中・開催予定の大会</div><div class="agg-grid">`
+          + upcoming.map(u => `<div class="agg-card is-upcoming"><div class="agg-card-num">#${escapeHtml(u.numbering)} ${escapeHtml(u.eventName)}</div><div class="agg-card-meta">開催日: ${escapeHtml(u.dateStr || "-")} / 参加: ${escapeHtml(u.entrants)}人 / State: ${escapeHtml(u.state)}</div></div>`).join("")
+          + `</div>`;
+      } else {
+        upArea.innerHTML = "";
+      }
     }
 
-    async function executeAggregateNumbering(num, btnEl) {
-      if (isAggregatingNow) return;
-      const ok = await showAdminConfirm(`📊 ${MODE_CONFIG[currentMode].badge} #${num} の集計`, `EventMeta に #${num} を追記し、戦績集計・PR＆順位変動再計算を実行します。よろしいですか？`);
+    async function executeAggregateNumbering(num) {
+      const ok = await showAdminConfirm(`📊 ${MODE_CONFIG[currentMode].badge} #${num} 集計実行`, `EventMeta に #${num} を登録し、${MODE_CONFIG[currentMode].badge} の集計処理（dailyUpdate）を実行しますか？`);
       if (!ok) return;
-      isAggregatingNow = true;
-      if (btnEl) { btnEl.disabled = true; btnEl.textContent = "⏳ 集計中..."; }
+      showToast(`⏳ #${num} の集計を実行中です（30秒〜1分ほどお待ちください）...`);
       try {
         const res = await fetch(MODE_CONFIG[currentMode].gasUrl, {
           method: "POST", headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({ action: "aggregateNumbering", numbering: Number(num), sessionToken: getStoredSeedSessionToken() })
+          body: JSON.stringify({ action: "aggregateNumbering", numbering: num, sessionToken: getStoredSeedSessionToken() })
         });
         const data = await res.json();
         if (handleApiAuthError_(data)) return;
         if (!data || data.error) throw new Error(data?.error || "集計失敗");
-        aggCache[currentMode] = data.status || null;
-        adminCache[currentMode] = null;
-        updateAggBadge_(aggCache[currentMode]);
-        renderAggregateSection();
+        if (data.status) { unaggCache[currentMode] = data.status; renderUnaggregated_(data.status); }
+        showToast(`✅ ${MODE_CONFIG[currentMode].badge} #${num} の集計が完了しました！`);
         loadAdminDataForMode(currentMode, true);
-        fetchStartGGLinkStatus(true);
-        showToast(`✅ #${num} の集計が完了しました！（EventMeta A${data.writtenRow}）`);
       } catch (err) {
         showToast("⚠️ 集計エラー: " + err.message);
-      } finally {
-        isAggregatingNow = false;
-        if (btnEl) { btnEl.disabled = false; btnEl.textContent = "📊 このナンバリングを集計する"; }
       }
     }
 
-    function runManualNumberingAggregate() {
-      const val = parseInt(document.getElementById('manualAggNumInput')?.value, 10);
-      if (!val || val <= 0) { showToast("整数を入力してください"); return; }
-      executeAggregateNumbering(val, document.getElementById('manualAggBtn'));
+    function runManualAggregate() {
+      const val = Number(document.getElementById('manualAggInput')?.value);
+      if (!val || val <= 0) { showToast("正の整数のナンバリングを入力してください"); return; }
+      executeAggregateNumbering(val);
     }
 
     // =================================================================
-    // 💬 Discord OGP エディタ
+    // 🔗 セクション4：start.gg 大会リンク管理 ＆ 改修メモ
     // =================================================================
-    function applyOgpPreset(key) {
-      const p = OGP_PRESETS[key] || OGP_PRESETS.current;
-      document.getElementById('ogpSiteName').value = p.siteName;
-      document.getElementById('ogpTitle').value = p.title;
-      document.getElementById('ogpDesc').value = p.desc;
-      document.getElementById('ogpUrl').value = p.url;
-      document.getElementById('ogpImage').value = p.image;
-      syncOgpColor(p.color);
-      setOgpCardType(p.cardType);
-    }
-
-    function syncOgpColor(hex) {
-      const clean = String(hex || "#6B2881").trim().toUpperCase();
-      if (/^#[0-9A-F]{6}$/.test(clean)) {
-        document.getElementById('ogpColorPicker').value = clean;
-        document.getElementById('ogpColorHex').value = clean;
-      }
-      updateOgpPreview();
-    }
-
-    function setOgpCardType(t) {
-      ogpCardType = (t === "summary_large_image") ? "summary_large_image" : "summary";
-      document.getElementById('ogpCardSummary').classList.toggle('active', ogpCardType === 'summary');
-      document.getElementById('ogpCardLarge').classList.toggle('active', ogpCardType === 'summary_large_image');
-      updateOgpPreview();
-    }
-
-    function setDiscordPrevTheme(dt) {
-      document.getElementById('ogpDiscordStage').setAttribute('data-dtheme', dt);
-    }
-
-    function getOgpState_() {
-      const rawHex = document.getElementById('ogpColorHex').value.trim().toUpperCase();
-      return {
-        siteName: document.getElementById('ogpSiteName').value.trim(),
-        title: document.getElementById('ogpTitle').value.trim(),
-        desc: document.getElementById('ogpDesc').value.trim(),
-        url: document.getElementById('ogpUrl').value.trim(),
-        color: /^#[0-9A-F]{6}$/.test(rawHex) ? rawHex : "#6B2881",
-        cardType: ogpCardType,
-        image: document.getElementById('ogpImage').value.trim()
-      };
-    }
-
-    function buildOgpMetaTags_(st) {
-      const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "&#10;");
-      return [
-        `  <meta property="og:site_name" content="${esc(st.siteName)}">`,
-        `  <meta property="og:title" content="${esc(st.title)}">`,
-        `  <meta property="og:description" content="${esc(st.desc)}">`,
-        `  <meta property="og:url" content="${esc(st.url)}">`,
-        `  <meta property="og:image" content="${esc(st.image)}">`,
-        `  <meta property="og:type" content="website">`,
-        `  <meta property="og:locale" content="ja_JP">`,
-        `  <meta name="theme-color" content="${esc(st.color)}">`,
-        `  <meta name="twitter:card" content="${esc(st.cardType)}">`,
-        `  <meta name="twitter:title" content="${esc(st.title)}">`,
-        `  <meta name="twitter:description" content="${esc(st.desc)}">`,
-        `  <meta name="twitter:image" content="${esc(st.image)}">`
-      ].join("\n");
-    }
-
-    function updateOgpPreview() {
-      const st = getOgpState_();
-      document.getElementById('ogpCntSite').textContent = `${st.siteName.length}文字`;
-      document.getElementById('ogpCntTitle').textContent = `${st.title.length}文字`;
-      document.getElementById('ogpCntDesc').textContent = `${st.desc.length}文字`;
-      const linkEl = document.getElementById('ogpPrevLink');
-      linkEl.textContent = st.url || "https://tesnoo.github.io/WSP-Stats/";
-      linkEl.href = st.url || "#";
-      const embedEl = document.getElementById('ogpPrevEmbed');
-      embedEl.style.borderLeftColor = st.color;
-      embedEl.classList.toggle('is-large', st.cardType === 'summary_large_image');
-      document.getElementById('ogpPrevSite').textContent = st.siteName;
-      document.getElementById('ogpPrevTitle').textContent = st.title || "(タイトル未入力)";
-      document.getElementById('ogpPrevDesc').textContent = st.desc;
-      const thumb = document.getElementById('ogpPrevThumb');
-      const large = document.getElementById('ogpPrevLargeImg');
-      if (st.cardType === 'summary_large_image') {
-        thumb.style.display = 'none';
-        large.src = st.image; large.style.display = st.image ? 'block' : 'none';
-      } else {
-        large.style.display = 'none';
-        thumb.src = st.image; thumb.style.display = st.image ? 'block' : 'none';
-      }
-      document.getElementById('ogpMetaOutput').textContent = buildOgpMetaTags_(st);
-    }
-
-    function copyOgpMetaTags() {
-      copyTextSafely(buildOgpMetaTags_(getOgpState_()))
-        .then(() => showToast("✅ <meta> タグをコピーしました！"))
-        .catch(() => showToast("⚠️ コピーに失敗しました"));
-    }
-
-    function copyOgpChatSpec() {
-      const st = getOgpState_();
-      const text = [
-        "WSP Stats の Discord 埋め込みを以下の内容で反映してください：",
-        `- og:site_name: ${st.siteName}`,
-        `- og:title: ${st.title}`,
-        `- og:description: ${st.desc}`,
-        `- og:url: ${st.url}`,
-        `- theme-color: ${st.color}`,
-        `- twitter:card: ${st.cardType}`,
-        `- og:image: ${st.image}`
-      ].join("\n");
-      copyTextSafely(text)
-        .then(() => showToast("💬 反映依頼用テキストをコピーしました！"))
-        .catch(() => showToast("⚠️ コピーに失敗しました"));
-    }
-
-    // =================================================================
-    // 🔗 start.gg 大会リンク確認・変則URL上書き・アラートテスト
-    // =================================================================
-    function renderStartGGLinkStatus_(info) {
+    async function loadStartGGLinkStatus(forceRefresh) {
       const box = document.getElementById('sggLinkStatusBox');
-      const candBox = document.getElementById('sggIrregularCandidatesBox');
-      const numInp = document.getElementById('sggOverrideNumInput');
-      if (!box || !info) return;
-
-      if (numInp && !numInp.value && info.targetNum) numInp.value = String(info.targetNum);
-
-      let statusBadge = `<span style="color:var(--ok-text); font-weight:900;">✅ 取得OK（標準URL）</span>`;
-      if (info.status === "override") statusBadge = `<span style="color:var(--accent-main); font-weight:900;">🔧 手動上書きURLを適用中</span>`;
-      else if (info.status === "missing") statusBadge = `<span style="color:var(--danger-text); font-weight:900;">⚠️ 取得失敗（未公開または変則大会URLの可能性）</span>`;
-
-      box.innerHTML = `
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
-          ${statusBadge}
-          <span class="agg-pill">対象: #${escapeHtml(info.targetNum)}（${escapeHtml(info.phaseLabel || "-")}）</span>
-          <span class="agg-pill">次回土曜18時切替: ${escapeHtml(info.nextSwitchAtStr || "-")}</span>
-        </div>
-        <div>大会名: <strong>${escapeHtml(info.tournamentName || "-")}</strong>（シート最新回: #${escapeHtml(info.latestMetaNum || "-")} / ${escapeHtml(info.latestDateStr || "-")}）</div>
-        <div>公開URL: <a href="${escapeHtml(info.url || "#")}" target="_blank" rel="noopener" style="color:var(--accent-main); font-weight:800; word-break:break-all;">${escapeHtml(info.url || "-")}</a></div>
-        <div style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">最終確認: ${escapeHtml(info.checkedAt || "-")}</div>
-      `;
-
-      if (candBox) {
-        const cands = Array.isArray(info.irregularCandidates) ? info.irregularCandidates : [];
-        if (cands.length > 0) {
-          candBox.classList.remove('hidden');
-          candBox.innerHTML = `
-            <div style="font-weight:900; color:var(--warn-text); margin-bottom:6px;">🔍 start.gg から変則大会の候補を ${cands.length}件 検出しました：</div>
-            <div style="display:flex; flex-direction:column; gap:6px;">
-              ${cands.map(c => `
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:var(--bg-surface); padding:7px 10px; border-radius:8px; border:1px solid var(--border-color);">
-                  <div style="min-width:0;">
-                    <strong>${escapeHtml(c.name)}</strong><br>
-                    <a href="${escapeHtml(c.url)}" target="_blank" rel="noopener" style="font-size:0.75rem; color:var(--accent-main);">${escapeHtml(c.url)}</a>
-                  </div>
-                  <button type="button" class="btn-primary" style="height:30px; padding:0 11px; font-size:0.74rem;" data-num="${Number(info.targetNum)}" data-url="${escapeHtml(c.url)}" onclick="applyStartGGCandidate(this.dataset.num, this.dataset.url)">✨ この候補を適用</button>
-                </div>
-              `).join("")}
-            </div>
-          `;
-        } else {
-          candBox.classList.add('hidden');
-          candBox.innerHTML = "";
-        }
-      }
-    }
-
-    async function fetchStartGGLinkStatus(forceRefresh) {
-      const box = document.getElementById('sggLinkStatusBox');
-      if (box && forceRefresh) box.textContent = "⏳ start.gg 大会リンクを再検証中...";
+      if (!box) return;
+      box.className = "link-status-box";
+      box.textContent = "⏳ start.gg リンク状態を確認中...";
       try {
         const res = await fetch(MTPR_GAS_URL + "?action=getExternalLinks" + (forceRefresh ? "&refresh=1" : ""));
         const info = await res.json();
-        if (!info || info.error) throw new Error(info?.error || "取得失敗");
         renderStartGGLinkStatus_(info);
-        if (forceRefresh) showToast("🔍 start.gg 大会リンクを再検証しました");
       } catch (err) {
-        if (box) box.innerHTML = `<span style="color:var(--danger-text);">⚠️ リンク状態取得エラー: ${escapeHtml(err.message)}</span>`;
+        box.className = "link-status-box is-warn";
+        box.textContent = "⚠️ 取得失敗: " + err.message;
       }
     }
 
-    function applyStartGGCandidate(num, url) {
-      document.getElementById('sggOverrideNumInput').value = String(num || "");
-      document.getElementById('sggOverrideUrlInput').value = String(url || "");
-      saveStartGGLinkOverride();
+    function renderStartGGLinkStatus_(info) {
+      const box = document.getElementById('sggLinkStatusBox');
+      const candArea = document.getElementById('sggIrregularCandidatesArea');
+      if (!info || info.error) {
+        box.className = "link-status-box is-warn";
+        box.textContent = "⚠️ エラー: " + (info?.error || "不明");
+        return;
+      }
+      const isOk = info.status === "ok" || info.status === "override";
+      box.className = "link-status-box " + (isOk ? "is-ok" : "is-warn");
+      const statusLabel = info.status === "override" ? "🔧 手動オーバーライド適用中" : (info.status === "ok" ? "✅ 自動解決OK" : "⚠️ 標準URL未確認（変則大会の可能性）");
+      box.innerHTML = `
+        <div style="font-weight:900; margin-bottom:4px;">${statusLabel} — 対象: #${escapeHtml(info.targetNum)}（${escapeHtml(info.phaseLabel || "-")}）</div>
+        <div>大会名: <strong>${escapeHtml(info.tournamentName || "-")}</strong></div>
+        <div>適用URL: <a href="${escapeHtml(info.url)}" target="_blank" rel="noopener" style="color:var(--accent-main); font-weight:800;">${escapeHtml(info.url)}</a></div>
+        <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">シート最新回: #${escapeHtml(info.latestMetaNum)}（${escapeHtml(info.latestDateStr || "-")}） ／ 次回自動切替: ${escapeHtml(info.nextSwitchAtStr || "-")} ／ 確認: ${escapeHtml(info.checkedAt || "-")}</div>
+      `;
+      const ovNum = document.getElementById('sggOvNumInput');
+      if (ovNum && !ovNum.value && info.targetNum) ovNum.value = info.targetNum;
+
+      const cands = info.irregularCandidates || [];
+      if (cands.length > 0) {
+        candArea.innerHTML = `<div style="font-size:0.82rem; font-weight:800; color:var(--warn-text); margin-bottom:6px;">🔍 変則大会候補が見つかりました（クリックで入力欄へセット）:</div>`
+          + cands.map(c => `<button type="button" class="btn-secondary" style="margin:0 6px 6px 0;" onclick="document.getElementById('sggOvUrlInput').value='${escapeHtml(c.url)}'">${escapeHtml(c.name)} (${escapeHtml(c.slug)})</button>`).join("");
+      } else {
+        candArea.innerHTML = "";
+      }
     }
 
-    async function saveStartGGLinkOverride() {
-      const num = parseInt(document.getElementById('sggOverrideNumInput')?.value, 10);
-      const customUrl = (document.getElementById('sggOverrideUrlInput')?.value || "").trim();
-      if (!num || num <= 0 || !customUrl) { showToast("対象ナンバリングと変則大会URLを入力してください"); return; }
-      const btn = document.getElementById('sggSaveOverrideBtn');
-      if (btn) { btn.disabled = true; btn.textContent = "⏳ 保存中..."; }
+    async function saveStartGGOverride() {
+      const targetNum = Number(document.getElementById('sggOvNumInput')?.value);
+      const customUrl = (document.getElementById('sggOvUrlInput')?.value || "").trim();
+      if (!targetNum || !customUrl) { showToast("対象回号とURL（またはスラッグ）を入力してください"); return; }
       try {
         const res = await fetch(MTPR_GAS_URL, {
           method: "POST", headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({ action: "saveStartGGLinkOverride", targetNum: num, customUrl: customUrl, sessionToken: getStoredSeedSessionToken() })
+          body: JSON.stringify({ action: "saveStartGGLinkOverride", targetNum, customUrl, sessionToken: getStoredSeedSessionToken() })
         });
         const data = await res.json();
         if (handleApiAuthError_(data)) return;
-        if (!data || data.error) throw new Error(data?.error || "保存失敗");
+        if (data.error) throw new Error(data.error);
         if (data.current) renderStartGGLinkStatus_(data.current);
-        showToast(data.verified ? `✅ #${num} の変則URLを実在確認＆上書き保存しました！` : `⚠️ #${num} のURLを保存しました（実在未確認）`);
+        showToast(data.verified ? "✅ 手動URLを検証・保存しました！" : "⚠️ URLを保存しました（start.ggでの実在は未確認）");
       } catch (err) {
-        showToast("⚠️ 保存エラー: " + err.message);
-      } finally {
-        if (btn) { btn.disabled = false; btn.textContent = "💾 変則URLを上書き保存"; }
+        showToast("⚠️ 保存失敗: " + err.message);
       }
     }
 
-    async function clearStartGGLinkOverride() {
-      const btn = document.getElementById('sggClearOverrideBtn');
-      if (btn) btn.disabled = true;
+    async function clearStartGGOverride() {
       try {
         const res = await fetch(MTPR_GAS_URL, {
           method: "POST", headers: { "Content-Type": "text/plain" },
@@ -1629,53 +2047,147 @@
         });
         const data = await res.json();
         if (handleApiAuthError_(data)) return;
-        if (!data || data.error) throw new Error(data?.error || "解除失敗");
-        document.getElementById('sggOverrideUrlInput').value = "";
+        if (data.error) throw new Error(data.error);
         if (data.current) renderStartGGLinkStatus_(data.current);
-        showToast("🔄 手動上書きを解除し、自動判定に戻しました");
+        showToast("↩ 自動解決に戻しました");
       } catch (err) {
-        showToast("⚠️ 解除エラー: " + err.message);
-      } finally {
-        if (btn) btn.disabled = false;
+        showToast("⚠️ 解除失敗: " + err.message);
       }
     }
 
-    async function runStartGGLinkProbeTest() {
-      const probeNum = parseInt(document.getElementById('sggProbeNumInput')?.value, 10);
-      if (!probeNum || probeNum <= 0) { showToast("テストしたい番号（例: 204 や 9999）を入力してください"); return; }
-      const btn = document.getElementById('sggProbeTestBtn');
-      if (btn) { btn.disabled = true; btn.textContent = "⏳ 検証中..."; }
+    async function testStartGGLinkAlert() {
+      const probe = Number(document.getElementById('sggProbeNumInput')?.value) || 0;
       try {
         const res = await fetch(MTPR_GAS_URL, {
           method: "POST", headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({ action: "testStartGGLinkCheck", probeNumbering: probeNum, forceAlert: true, sessionToken: getStoredSeedSessionToken() })
+          body: JSON.stringify({ action: "testStartGGLinkCheck", probeNumbering: probe, forceAlert: true, sessionToken: getStoredSeedSessionToken() })
         });
         const data = await res.json();
         if (handleApiAuthError_(data)) return;
-        if (!data || data.error) throw new Error(data?.error || "検証失敗");
-        renderStartGGLinkStatus_(data);
-        if (data.status === "ok") {
-          showToast(`✅ #${probeNum} は標準URLで正常取得できました`);
-        } else {
-          const dmMsg = data.alertResult?.sent ? "Bot DM へアラート送信済み" : "DM未送信";
-          showToast(`⚠️ #${probeNum} は標準URL未発見（候補: ${(data.irregularCandidates || []).length}件 / ${dmMsg}）`);
-        }
+        showToast(data.status === "missing" ? "🧪 未確認検知 ➔ Bot DM アラートを送信しました！" : `✅ #${data.targetNum} は正常に取得できました (${data.status})`);
       } catch (err) {
-        showToast("⚠️ 検証テストエラー: " + err.message);
-      } finally {
-        if (btn) { btn.disabled = false; btn.textContent = "🧪 この番号で検証＆アラートテスト"; }
+        showToast("⚠️ テスト失敗: " + err.message);
       }
     }
 
-    // 初期化
+    // 改修メモ
+    function renderMemos() {
+      const area = document.getElementById('memoListArea');
+      if (!area) return;
+      if (!memoItems.length) {
+        area.innerHTML = `<div style="color:var(--text-muted); font-size:0.84rem; padding:12px 0;">メモはまだありません。</div>`;
+        return;
+      }
+      area.innerHTML = memoItems.map((m, i) => `
+        <div class="memo-item ${m.done ? 'done' : ''}">
+          <input type="checkbox" ${m.done ? 'checked' : ''} onchange="memoItems[${i}].done=this.checked; renderMemos();">
+          <span class="memo-text">${escapeHtml(m.text)}</span>
+          <button type="button" class="btn-danger" style="height:28px;" onclick="memoItems.splice(${i},1); renderMemos();">削除</button>
+        </div>
+      `).join("");
+    }
+
+    function addMemoItem() {
+      const inp = document.getElementById('newMemoInput');
+      const txt = (inp?.value || "").trim();
+      if (!txt) return;
+      memoItems.push({ done: false, text: txt });
+      inp.value = "";
+      renderMemos();
+    }
+
+    async function saveMemosToServer() {
+      const btn = document.getElementById('saveMemoBtn');
+      btn.disabled = true; btn.textContent = "⏳ 保存中...";
+      try {
+        const res = await fetch(MODE_CONFIG[currentMode].gasUrl, {
+          method: "POST", headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ action: "saveMemo", memoList: memoItems, sessionToken: getStoredSeedSessionToken() })
+        });
+        const data = await res.json();
+        if (handleApiAuthError_(data)) return;
+        if (data.error) throw new Error(data.error);
+        if (adminCache[currentMode]) adminCache[currentMode].memos = [...memoItems];
+        showToast("✅ 改修メモをスプレッドシートへ保存しました！");
+      } catch (err) {
+        showToast("⚠️ メモ保存エラー: " + err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = "💾 メモを保存";
+      }
+    }
+
+    // =================================================================
+    // 💬 セクション3：Discord OGP プレビュー＆メタ生成
+    // =================================================================
+    function setOgpDiscordTheme(theme) {
+      document.getElementById('ogpDiscordStage').setAttribute('data-dtheme', theme);
+    }
+    function setOgpColor(hex) {
+      document.getElementById('ogpColor').value = hex;
+      updateOgpPreview();
+    }
+    function updateOgpPreview() {
+      const site = document.getElementById('ogpSiteName').value.trim();
+      const title = document.getElementById('ogpTitle').value.trim();
+      const desc = document.getElementById('ogpDesc').value.trim();
+      const color = document.getElementById('ogpColor').value;
+      const cardType = document.getElementById('ogpCardType').value;
+      const img = document.getElementById('ogpImage').value.trim();
+
+      const embed = document.getElementById('ogpPreviewEmbed');
+      embed.style.borderLeftColor = color;
+      embed.classList.toggle('is-large', cardType === 'summary_large_image');
+      document.getElementById('ogpPrevSite').textContent = site;
+      document.getElementById('ogpPrevTitle').textContent = title;
+      document.getElementById('ogpPrevDesc').textContent = desc;
+
+      const thumb = document.getElementById('ogpPrevThumb');
+      const large = document.getElementById('ogpPrevLarge');
+      if (cardType === 'summary_large_image') {
+        thumb.classList.add('hidden');
+        large.classList.toggle('hidden', !img);
+        large.src = img;
+      } else {
+        large.classList.add('hidden');
+        thumb.classList.toggle('hidden', !img);
+        thumb.src = img;
+      }
+
+      const escAttr = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/\n/g, "&#10;");
+      document.getElementById('ogpMetaCode').textContent = [
+        `<meta property="og:site_name" content="${escAttr(site)}">`,
+        `<meta property="og:title" content="${escAttr(title)}">`,
+        `<meta property="og:description" content="${escAttr(desc)}">`,
+        `<meta property="og:url" content="https://tesnoo.github.io/WSP-Stats/">`,
+        `<meta property="og:image" content="${escAttr(img)}">`,
+        `<meta name="theme-color" content="${escAttr(color)}">`,
+        `<meta name="twitter:card" content="${escAttr(cardType)}">`
+      ].join("\n");
+    }
+
+    function copyOgpMeta() {
+      const text = document.getElementById('ogpMetaCode').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed'; ta.style.top = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast("📋 <meta> タグをコピーしました！"); }
+      catch (e) { showToast("⚠️ コピーに失敗しました"); }
+      document.body.removeChild(ta);
+    }
+
+    // =================================================================
+    // 🚀 起動
+    // =================================================================
     function initAdminApp_() {
-      syncThemeCheckbox();
-      populateFighterSelects_();
-      applyOgpPreset('current');
-      const sec = (new URLSearchParams(window.location.search).get('section') || '').toLowerCase();
-      if (["chars", "aggregate", "ogp", "hub"].includes(sec)) currentSection = sec;
+      const cb = document.getElementById('themeToggleCheckbox');
+      if (cb) cb.checked = (document.documentElement.getAttribute('data-theme') === 'dark');
+
+      const params = new URLSearchParams(window.location.search);
+      const sec = (params.get('section') || 'chars').toLowerCase();
       applyModeUI(currentMode);
-      verifyAdminSessionAndBoot_();
+      switchSection(sec);
+      verifyAdminAccess_();
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAdminApp_);
