@@ -86,6 +86,13 @@
       --warn-info-bg: #EFF6FF;
       --warn-info-border: #3B82F6;
       --warn-info-text: #1D4ED8;
+
+      /* 背景スライドショー用（ライトモード：室内写真を柔らかく持ち上げ白ベールで視認性確保） */
+      --bg-card-glass: rgba(255, 255, 255, 0.87);
+      --bg-header-glass: rgba(241, 245, 249, 0.84);
+      --bg-overlay: linear-gradient(180deg, rgba(243, 246, 251, 0.78) 0%, rgba(243, 246, 251, 0.66) 50%, rgba(243, 246, 251, 0.80) 100%);
+      --bg-img-filter: brightness(1.08) contrast(0.92) saturate(0.88) blur(1px);
+      --bg-heading-shadow: 0 1px 10px rgba(255, 255, 255, 0.94);
     }
 
     :root[data-mode="ctpr"] {
@@ -131,6 +138,13 @@
       --warn-info-bg: rgba(56, 189, 248, 0.15);
       --warn-info-border: rgba(56, 189, 248, 0.5);
       --warn-info-text: #38BDF8;
+
+      /* 背景スライドショー用（ダークモード：白スクリーンを抑えて青LEDが映える輝度に調整） */
+      --bg-card-glass: rgba(17, 25, 48, 0.84);
+      --bg-header-glass: rgba(11, 17, 36, 0.80);
+      --bg-overlay: linear-gradient(180deg, rgba(7, 12, 29, 0.66) 0%, rgba(7, 12, 29, 0.54) 50%, rgba(7, 12, 29, 0.72) 100%);
+      --bg-img-filter: brightness(0.46) contrast(1.06) saturate(0.94) blur(1px);
+      --bg-heading-shadow: 0 2px 10px rgba(0, 0, 0, 0.88);
     }
 
     :root[data-theme="dark"][data-mode="ctpr"] {
@@ -155,15 +169,59 @@
       transition: background-color 0.28s ease, color 0.28s ease;
     }
 
+    /* =========================================================
+       🖼️ ページ全体背景スライドショー（14秒間隔クロスフェード）
+       ========================================================= */
+    .bg-slideshow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background-color: var(--bg-page);
+      transition: background-color 0.28s ease;
+    }
+    #bgSlideLayer {
+      position: absolute;
+      inset: 0;
+    }
+    .bg-slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      opacity: 0;
+      transform: scale(1.02);
+      filter: var(--bg-img-filter);
+      transition: opacity 1.8s ease-in-out, filter 0.35s ease;
+      will-change: opacity;
+    }
+    .bg-slide.is-active {
+      opacity: 1;
+    }
+    .bg-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-overlay);
+      transition: background 0.35s ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bg-slide { transition: opacity 0.6s ease; }
+    }
+
     input, button, select, textarea { font-family: inherit; }
     .hidden { display: none !important; }
     .scrollable-x { overflow-x: auto; white-space: nowrap; -ms-overflow-style: none; scrollbar-width: none; }
     .scrollable-x::-webkit-scrollbar { display: none; }
 
     /* =========================================================
-       3ペイン構造（スマホは1カラム、PC 1180px以上は 左固定 / 中央独立スクロール / 右固定）
+       3ペイン構造（スマホは1カラム、タブレットは2カラム、PC 1180px以上は 左固定 / 中央独立スクロール / 右固定）
        ========================================================= */
     .ranking-workspace {
+      position: relative;
+      z-index: 1;
       width: 100%;
     }
     .side-pane-left {
@@ -199,7 +257,9 @@
       padding: 0 13px 1.5px;
       line-height: 1;
       border-radius: 10px;
-      background: var(--bg-surface);
+      background: var(--bg-card-glass);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1.5px solid var(--border-color);
       color: var(--text-high);
       font-size: 0.8rem;
@@ -230,7 +290,7 @@
 
     .social-link-btn.is-startgg {
       border-color: var(--accent-border);
-      background: var(--accent-soft);
+      background: var(--bg-card-glass);
       color: var(--accent-deep);
     }
     .social-link-btn.is-startgg:hover,
@@ -331,10 +391,349 @@
     }
 
     /* =========================================================
+       🏆 右サイド 最新回リザルトパネル（PC・タブレット専用）
+       ・順位ティア（1st / 2nd / 3rd / 4th / 5th / 7th / 9th / 13th）で縦幅サイズを段階設計
+       ・W⚪︎-L⚪︎（囲みなし）＆ Lost to 表示・縦スクロール対応
+       ========================================================= */
+    .top8-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 22px 18px 28px;
+      min-height: 100%;
+    }
+    .top8-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px 12px;
+      border-bottom: 2px solid var(--border-color);
+      text-shadow: var(--bg-heading-shadow);
+      flex-shrink: 0;
+    }
+    .top8-heading-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.94rem;
+      font-weight: 900;
+      color: var(--accent-deep);
+      letter-spacing: 0.4px;
+      min-width: 0;
+    }
+    .top8-num-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 24px;
+      padding: 0 10px;
+      line-height: 1;
+      border-radius: 999px;
+      background: var(--accent-grad);
+      color: #FFFFFF;
+      font-size: 0.74rem;
+      font-weight: 900;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px var(--accent-glow);
+      text-shadow: none;
+      transition: opacity 0.16s ease, transform 0.14s ease;
+      flex-shrink: 0;
+    }
+    .top8-num-link:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+    .top8-meta-sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--text-main);
+      text-shadow: var(--bg-heading-shadow);
+      padding: 0 2px;
+      flex-shrink: 0;
+    }
+    .top8-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .top8-row {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      padding: 9px 12px;
+      border-radius: 13px;
+      background: var(--bg-card-glass);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1.5px solid var(--border-color);
+      box-shadow: var(--card-shadow);
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .top8-row:hover {
+      transform: translateX(-3px);
+      border-color: var(--accent-main);
+      background: var(--bg-surface);
+      box-shadow: var(--card-shadow-hover);
+    }
+
+    .top8-row.tier-1 {
+      padding: 15px 14px;
+      gap: 9px;
+      border-radius: 15px;
+      border-color: #F59E0B;
+      background: linear-gradient(135deg, rgba(254, 243, 199, 0.72) 0%, var(--bg-card-glass) 60%);
+      box-shadow: 0 5px 18px rgba(245, 158, 11, 0.22);
+    }
+    :root[data-theme="dark"] .top8-row.tier-1 {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.26) 0%, var(--bg-card-glass) 64%);
+      border-color: rgba(251, 191, 36, 0.72);
+    }
+    .top8-row.tier-1:hover { border-color: #D97706; }
+    .top8-row.tier-1 .top8-player-name { font-size: 1.12rem; }
+    .top8-row.tier-1 .top8-chars .char-icon { width: 28px; height: 28px; }
+    .top8-row.tier-1 .top8-sub-row { font-size: 0.76rem; }
+
+    .top8-row.tier-2 {
+      padding: 13px 13px;
+      gap: 7px;
+      border-left: 4px solid #94A3B8;
+    }
+    .top8-row.tier-2 .top8-player-name { font-size: 1.02rem; }
+    .top8-row.tier-2 .top8-chars .char-icon { width: 25px; height: 25px; }
+    .top8-row.tier-2 .top8-sub-row { font-size: 0.74rem; }
+
+    .top8-row.tier-3 {
+      padding: 11px 13px;
+      gap: 6px;
+      border-left: 4px solid #D97706;
+    }
+    .top8-row.tier-3 .top8-player-name { font-size: 0.96rem; }
+    .top8-row.tier-3 .top8-chars .char-icon { width: 24px; height: 24px; }
+    .top8-row.tier-3 .top8-sub-row { font-size: 0.73rem; }
+
+    .top8-row.tier-4 {
+      padding: 10px 12px;
+      gap: 5px;
+      border-left: 4px solid var(--accent-main);
+    }
+    .top8-row.tier-4 .top8-player-name { font-size: 0.92rem; }
+    .top8-row.tier-4 .top8-chars .char-icon { width: 22px; height: 22px; }
+    .top8-row.tier-4 .top8-sub-row { font-size: 0.72rem; }
+
+    .top8-row.tier-5 {
+      padding: 8px 11px;
+      gap: 5px;
+      border-radius: 12px;
+    }
+    .top8-row.tier-5 .top8-player-name { font-size: 0.87rem; }
+    .top8-row.tier-5 .top8-chars .char-icon { width: 20px; height: 20px; }
+    .top8-row.tier-5 .top8-sub-row { font-size: 0.7rem; }
+
+    .top8-row.tier-7 {
+      padding: 7px 10px;
+      gap: 4px;
+      border-radius: 11px;
+    }
+    .top8-row.tier-7 .top8-player-name { font-size: 0.83rem; }
+    .top8-row.tier-7 .top8-chars .char-icon { width: 19px; height: 19px; }
+    .top8-row.tier-7 .top8-sub-row { font-size: 0.68rem; }
+
+    .top8-row.tier-9 {
+      padding: 6px 10px;
+      gap: 3px;
+      border-radius: 10px;
+    }
+    .top8-row.tier-9 .top8-player-name { font-size: 0.79rem; }
+    .top8-row.tier-9 .top8-place-badge { min-width: 30px; height: 20px; font-size: 0.68rem; }
+    .top8-row.tier-9 .top8-chars .char-icon { width: 18px; height: 18px; }
+    .top8-row.tier-9 .top8-sub-row { font-size: 0.66rem; }
+
+    .top8-row.tier-13 {
+      padding: 5px 9px;
+      gap: 2px;
+      border-radius: 9px;
+    }
+    .top8-row.tier-13 .top8-player-name { font-size: 0.76rem; }
+    .top8-row.tier-13 .top8-place-badge { min-width: 30px; height: 19px; font-size: 0.66rem; }
+    .top8-row.tier-13 .top8-chars .char-icon { width: 17px; height: 17px; }
+    .top8-row.tier-13 .top8-sub-row { font-size: 0.64rem; }
+
+    .top8-champ-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .top8-main-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .top8-sub-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+    .top8-wl-pill {
+      display: inline-flex;
+      align-items: center;
+      color: var(--accent-deep);
+      font-weight: 900;
+      font-size: 0.96em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .top8-lost-to {
+      min-width: 0;
+      flex: 1;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .top8-lost-to strong {
+      color: var(--text-main);
+      font-weight: 800;
+    }
+    .top8-win-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 22px;
+      padding: 0 9px;
+      line-height: 1;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #FDE047 0%, #F59E0B 100%);
+      color: #0B152E;
+      font-size: 0.72rem;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.3);
+    }
+    .top8-place-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 24px;
+      padding: 0 7px;
+      line-height: 1;
+      border-radius: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      font-size: 0.74rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .top8-place-badge.p1 {
+      background: linear-gradient(135deg, #FACC15 0%, #D97706 100%);
+      color: #0B152E;
+      border-color: transparent;
+    }
+    .top8-place-badge.p2 {
+      background: linear-gradient(135deg, #E2E8F0 0%, #94A3B8 100%);
+      color: #0B152E;
+      border-color: transparent;
+    }
+    .top8-place-badge.p3 {
+      background: linear-gradient(135deg, #FDBA74 0%, #C2410C 100%);
+      color: #FFFFFF;
+      border-color: transparent;
+    }
+    .top8-player-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+    .top8-player-name {
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: var(--text-high);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .top8-chars {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .top8-chars .char-icon {
+      width: 22px;
+      height: 22px;
+    }
+    .top8-status-msg {
+      padding: 20px 14px;
+      border-radius: 13px;
+      background: var(--bg-card-glass);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px dashed var(--border-color);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    /* =========================================================
+       タブレット版（1024px〜1179px）：上段リンクバー＋下段「ランキング＋右リザルト」2カラム
+       ========================================================= */
+    @media (min-width: 1024px) and (max-width: 1179px) {
+      #view-ranking.ranking-workspace {
+        max-width: 1120px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 310px;
+        gap: 18px;
+        align-items: start;
+      }
+      .side-pane-left {
+        grid-column: 1 / -1;
+        max-width: none;
+        width: 100%;
+        margin: 0;
+      }
+      .social-links-bar { margin-bottom: 0; }
+      .ranking-center-pane > .container { max-width: none; }
+      .side-pane-right {
+        display: block;
+        position: sticky;
+        top: 16px;
+        align-self: start;
+        max-height: calc(100vh - 32px);
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+      .side-pane-right::-webkit-scrollbar { width: 6px; }
+      .side-pane-right::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 999px; }
+      .top8-panel { padding: 0 0 18px; min-height: 0; }
+    }
+
+    /* =========================================================
        PC版（1180px以上）：画面を横に3分割
        ・左カラム：固定（WSP OFFICIAL LINKS をフルハイト配置）
        ・中央カラム：独立スクロールバーでランキングのみスクロール
-       ・右カラム：固定ペイン
+       ・右カラム：固定（最新回リザルト・スクロール可）
        ========================================================= */
     @media (min-width: 1180px) {
       html, body {
@@ -352,7 +751,7 @@
         min-height: 0;
         height: 100%;
         display: grid;
-        grid-template-columns: minmax(250px, 1fr) minmax(720px, 780px) minmax(250px, 1fr);
+        grid-template-columns: minmax(245px, 1fr) minmax(680px, 760px) minmax(275px, 1fr);
         overflow: hidden;
       }
 
@@ -362,7 +761,7 @@
         height: 100%;
         min-height: 0;
         position: relative;
-        background: var(--bg-page);
+        background: transparent;
         border-right: none;
         overflow-y: auto;
         overflow-x: hidden;
@@ -378,7 +777,7 @@
         align-items: stretch;
         justify-content: flex-start;
         gap: 12px;
-        padding: 22px 20px 24px;
+        padding: 22px 18px 24px;
         background: transparent;
         border: none;
         box-shadow: none;
@@ -393,6 +792,7 @@
         letter-spacing: 1.3px;
         text-transform: uppercase;
         color: var(--accent-deep);
+        text-shadow: var(--bg-heading-shadow);
         padding: 0 2px 12px;
         margin-bottom: 2px;
         border-bottom: 2px solid var(--border-color);
@@ -402,19 +802,19 @@
         width: 100%;
         flex: 1 1 0;
         height: auto;
-        min-height: 76px;
-        max-height: 124px;
+        min-height: 74px;
+        max-height: 120px;
         justify-content: flex-start;
-        padding: 12px 16px;
+        padding: 12px 15px;
         border-radius: 16px;
-        gap: 14px;
+        gap: 13px;
         box-shadow: var(--card-shadow);
-        background: var(--bg-surface);
+        background: var(--bg-card-glass);
         text-align: left;
       }
       .social-btn-icon-box {
-        width: 50px;
-        height: 50px;
+        width: 48px;
+        height: 48px;
         border-radius: 14px;
         background: var(--bg-input);
         border: 1.5px solid var(--border-color);
@@ -422,12 +822,12 @@
         transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
       }
       .social-link-btn svg {
-        width: 28px;
-        height: 28px;
+        width: 26px;
+        height: 26px;
       }
       .social-link-btn img.sgg-btn-icon {
-        width: 30px;
-        height: 30px;
+        width: 28px;
+        height: 28px;
       }
       .social-btn-text {
         flex: 1;
@@ -438,7 +838,7 @@
       }
       .social-btn-main {
         width: 100%;
-        font-size: 1.12rem;
+        font-size: 1.08rem;
         font-weight: 900;
         line-height: 1.15;
         justify-content: space-between;
@@ -446,7 +846,7 @@
       .social-btn-sub {
         display: block;
         width: 100%;
-        font-size: 0.8rem;
+        font-size: 0.78rem;
         font-weight: 700;
         color: var(--text-muted);
         line-height: 1.25;
@@ -456,7 +856,7 @@
         transition: color 0.18s ease;
       }
       .social-link-btn.is-startgg {
-        background: var(--bg-surface);
+        background: var(--bg-card-glass);
         border-color: var(--accent-border);
       }
       .social-link-btn.is-startgg .social-btn-icon-box {
@@ -480,9 +880,9 @@
         border-color: rgba(145, 70, 255, 0.34);
       }
       .social-link-btn .sgg-num-pill {
-        height: 25px;
+        height: 24px;
         padding: 0 10px 1.5px;
-        font-size: 0.78rem;
+        font-size: 0.76rem;
         flex-shrink: 0;
       }
       .social-link-btn:hover {
@@ -520,12 +920,15 @@
         background: transparent;
       }
       .ranking-center-pane::-webkit-scrollbar-thumb {
-        background: var(--border-color);
+        background: rgba(100, 116, 139, 0.45);
         border-radius: 999px;
-        border: 2px solid var(--bg-page);
+        border: 2px solid transparent;
+        background-clip: content-box;
       }
       .ranking-center-pane::-webkit-scrollbar-thumb:hover {
-        background: var(--text-muted);
+        background: rgba(100, 116, 139, 0.75);
+        border: 2px solid transparent;
+        background-clip: content-box;
       }
       .ranking-center-pane > .container {
         max-width: 100%;
@@ -536,12 +939,33 @@
         flex-direction: column;
         height: 100%;
         min-height: 0;
-        background: var(--bg-page);
+        background: transparent;
         border-left: none;
-        overflow: hidden;
+        overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-gutter: stable;
+      }
+      .side-pane-right::-webkit-scrollbar {
+        width: 8px;
+      }
+      .side-pane-right::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .side-pane-right::-webkit-scrollbar-thumb {
+        background: rgba(100, 116, 139, 0.42);
+        border-radius: 999px;
+        border: 2px solid transparent;
+        background-clip: content-box;
+      }
+      .side-pane-right::-webkit-scrollbar-thumb:hover {
+        background: rgba(100, 116, 139, 0.72);
+        border: 2px solid transparent;
+        background-clip: content-box;
       }
 
       #view-seeding {
+        position: relative;
+        z-index: 1;
         flex: 1;
         min-height: 0;
         height: 100%;
@@ -563,43 +987,46 @@
 
     @media (min-width: 1360px) {
       .social-links-bar {
-        padding: 26px 24px 28px;
+        padding: 26px 22px 28px;
         gap: 14px;
+      }
+      .top8-panel {
+        padding: 26px 22px 28px;
       }
       .social-links-heading {
         font-size: 0.96rem;
         padding-bottom: 14px;
       }
       .social-link-btn {
-        min-height: 92px;
-        max-height: 140px;
+        min-height: 88px;
+        max-height: 136px;
         padding: 14px 18px;
         border-radius: 18px;
         gap: 16px;
       }
       .social-btn-icon-box {
-        width: 60px;
-        height: 60px;
+        width: 58px;
+        height: 58px;
         border-radius: 16px;
       }
       .social-link-btn svg {
+        width: 32px;
+        height: 32px;
+      }
+      .social-link-btn img.sgg-btn-icon {
         width: 34px;
         height: 34px;
       }
-      .social-link-btn img.sgg-btn-icon {
-        width: 36px;
-        height: 36px;
-      }
       .social-btn-main {
-        font-size: 1.28rem;
+        font-size: 1.24rem;
       }
       .social-btn-sub {
-        font-size: 0.86rem;
+        font-size: 0.84rem;
       }
       .social-link-btn .sgg-num-pill {
-        height: 28px;
-        padding: 0 12px 2px;
-        font-size: 0.84rem;
+        height: 26px;
+        padding: 0 11px 1.5px;
+        font-size: 0.82rem;
       }
     }
 
@@ -607,6 +1034,8 @@
        コンテナ＆ヘッダー
        ========================================================= */
     .container {
+      position: relative;
+      z-index: 1;
       max-width: 760px;
       margin: 0 auto;
       display: flex;
@@ -658,6 +1087,7 @@
       font-weight: 900;
       letter-spacing: -0.2px;
       color: var(--text-high);
+      text-shadow: var(--bg-heading-shadow);
       line-height: 1.15;
     }
 
@@ -706,7 +1136,9 @@
       width: 100%;
       height: 100%;
       border-radius: 999px;
-      background: var(--bg-surface);
+      background: var(--bg-card-glass);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid var(--border-color);
       box-shadow: var(--card-shadow), inset 0 1px 3px rgba(11, 21, 46, 0.08);
       transition: background-color 0.25s ease, border-color 0.25s ease;
@@ -801,7 +1233,9 @@
       grid-template-columns: 1fr 1fr;
       padding: 5px;
       border-radius: 14px;
-      background: var(--bg-input);
+      background: var(--bg-header-glass);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid var(--border-color);
       box-shadow: inset 0 1px 4px rgba(11, 21, 46, 0.06);
       margin-bottom: 16px;
@@ -907,18 +1341,21 @@
       height: 44px;
       padding: 0 14px 2px;
       line-height: 1.2;
-      background: var(--bg-surface);
+      background: var(--bg-card-glass);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1.5px solid var(--border-color);
       color: var(--text-high);
       border-radius: 10px;
       font-size: 0.95rem;
       outline: none;
       box-shadow: 0 2px 6px rgba(11, 21, 46, 0.04);
-      transition: border-color 0.2s, box-shadow 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
     }
 
     .search-wrapper input:focus {
       border-color: var(--accent-main);
+      background: var(--bg-surface);
       box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
@@ -953,7 +1390,9 @@
       height: 44px;
       padding: 0 13px 1.5px;
       line-height: 1;
-      background: var(--bg-surface);
+      background: var(--bg-card-glass);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1.5px solid var(--border-color);
       color: var(--text-high);
       border-radius: 10px;
@@ -1427,7 +1866,9 @@
       justify-content: center;
       min-width: 36px;
       height: 36px;
-      background-color: var(--bg-surface);
+      background-color: var(--bg-card-glass);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid var(--border-color);
       color: var(--text-main);
       padding: 0 12px 1.5px;
@@ -1460,13 +1901,15 @@
       border-radius: 14px;
       padding: 20px 22px;
       margin-bottom: 18px;
-      background: var(--bg-surface);
+      background: var(--bg-card-glass);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       box-shadow: var(--card-shadow);
       cursor: pointer;
       transition: transform 0.18s ease, box-shadow 0.22s ease, background-color 0.2s ease, border-color 0.2s ease;
     }
     .player-card:hover {
-      background: var(--bg-hover);
+      background: var(--bg-surface);
       box-shadow: var(--card-shadow-hover);
       transform: translateY(-1px);
     }
@@ -1683,7 +2126,8 @@
       text-align: center;
       color: var(--accent-main);
       font-size: 1rem;
-      font-weight: 700;
+      font-weight: 800;
+      text-shadow: var(--bg-heading-shadow);
       margin: 48px 0;
       line-height: 1.7;
     }
@@ -1701,6 +2145,7 @@
     }
     .seeding-header-bar h1 {
       color: var(--text-high);
+      text-shadow: var(--bg-heading-shadow);
       margin: 0;
       font-size: 1.55rem;
       font-weight: 900;
@@ -1730,7 +2175,9 @@
       padding: 10px 14px;
       margin-bottom: 14px;
       border-radius: 13px;
-      background: var(--bg-surface);
+      background: var(--bg-card-glass);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid var(--border-color);
       box-shadow: var(--card-shadow);
       flex-wrap: wrap;
@@ -1816,7 +2263,9 @@
       justify-content: center;
       gap: 6px;
       height: 38px;
-      background: var(--bg-surface);
+      background: var(--bg-card-glass);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid var(--border-color);
       color: var(--text-high);
       padding: 0 16px 1.5px;
@@ -1830,7 +2279,9 @@
     .back-btn:hover { border-color: var(--accent-main); color: var(--accent-main); }
 
     .seed-input-group {
-      background: var(--bg-surface);
+      background: var(--bg-card-glass);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       padding: 16px 20px;
       border-radius: 14px;
       border: 1px solid var(--border-color);
@@ -1883,7 +2334,9 @@
     }
 
     .seeding-action-card {
-      background: var(--bg-surface);
+      background: var(--bg-card-glass);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       padding: 20px;
       border-radius: 14px;
       border: 1px solid var(--border-color);
@@ -1961,7 +2414,9 @@
 
     /* Station パネル（MTPR専用） */
     .station-panel {
-      background: var(--bg-surface);
+      background: var(--bg-card-glass);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       padding: 20px;
       border-radius: 14px;
       border: 1.5px solid var(--accent-border);
@@ -2037,7 +2492,9 @@
 
     /* シードテーブル */
     .seed-table-wrap {
-      background: var(--bg-surface);
+      background: var(--bg-card-glass);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid var(--border-color);
       border-radius: 14px;
       box-shadow: var(--card-shadow);
@@ -2123,7 +2580,9 @@
     }
 
     .bracket-toolbar {
-      background: var(--bg-surface);
+      background: var(--bg-card-glass);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid var(--border-color);
       border-radius: 14px;
       padding: 14px 18px;
@@ -2204,7 +2663,9 @@
     }
 
     .bracket-section {
-      background: var(--bg-surface);
+      background: var(--bg-card-glass);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid var(--border-color);
       border-radius: 14px;
       box-shadow: var(--card-shadow);
@@ -2673,6 +3134,12 @@
 </head>
 <body>
 
+  <!-- 🖼️ ページ全体背景スライドショー（RBGST_1.png〜RBGST_3.png / 14秒間隔フェード） -->
+  <div class="bg-slideshow" aria-hidden="true">
+    <div id="bgSlideLayer"></div>
+    <div class="bg-overlay"></div>
+  </div>
+
   <!-- トースト通知 -->
   <div id="toast"></div>
 
@@ -2909,8 +3376,25 @@
       </div>
     </main>
 
-    <!-- 右固定ペイン（将来の情報エリア用・動かない固定領域） -->
-    <aside class="side-pane-right" aria-label="右サイド固定エリア"></aside>
+    <!-- 右固定ペイン（PC・タブレット専用：最新回リザルト） -->
+    <aside id="top8SidePane" class="side-pane-right" aria-label="最新回リザルト">
+      <div class="top8-panel">
+        <div class="top8-heading">
+          <span class="top8-heading-left">
+            <span>🏆</span>
+            <span id="top8HeadingTitle">今回のリザルト</span>
+          </span>
+          <a id="top8EventLink" class="top8-num-link" href="https://www.start.gg/hub/weekly-smash-party" target="_blank" rel="noopener" title="start.gg のリザルトを見る">読込中</a>
+        </div>
+        <div id="top8MetaSub" class="top8-meta-sub">
+          <span id="top8EventDate">-</span>
+          <span id="top8EventEntrants"></span>
+        </div>
+        <div id="top8ListArea" class="top8-list">
+          <div class="top8-status-msg">⏳ 最新回のリザルトを取得中...</div>
+        </div>
+      </div>
+    </aside>
   </div>
 
   <!-- =========================================================
@@ -3081,6 +3565,15 @@
     const SEED_SESSION_STORAGE_KEY = "mtpr_seed_session_token";
     const OAUTH_STATE_STORAGE_KEY  = "mtpr_oauth_state";
 
+    // 🖼️ ページ全体背景スライドショー設定（14秒間隔クロスフェード）
+    // リポジトリ直下 (./RBGST_x.png) を優先し、無ければ ./images/RBGST_x.png へ自動フォールバック
+    const BG_SLIDESHOW_INTERVAL_MS = 14000;
+    const BG_SLIDESHOW_IMAGES = [
+      { candidates: ["./RBGST_1.png", "./images/RBGST_1.png"], pos: "center center" },
+      { candidates: ["./RBGST_2.png", "./images/RBGST_2.png"], pos: "center center" },
+      { candidates: ["./RBGST_3.png", "./images/RBGST_3.png"], pos: "58% center" }
+    ];
+
     const MODE_CONFIG = {
       mtpr: {
         key: "mtpr",
@@ -3211,6 +3704,7 @@
     // 状態管理
     let currentMode = document.documentElement.getAttribute('data-mode') === 'ctpr' ? 'ctpr' : 'mtpr';
     const rankingCache = { mtpr: null, ctpr: null };
+    const top8Cache = { mtpr: null, ctpr: null };
     const latestWspByMode = { mtpr: 0, ctpr: 0 };
     const pageByMode = { mtpr: 1, ctpr: 1 };
     const itemsPerPage = 50;
@@ -3227,6 +3721,7 @@
     let dragSrcIndex = null;
     let stationPollTimer = null;
     let toastTimer = null;
+    let bgSlideshowTimer = null;
 
     // モード別シードキャッシュ＆先読みリクエスト管理（タブ切替の待ち時間ゼロ化）
     const seedingCache = { mtpr: null, ctpr: null };
@@ -3568,6 +4063,72 @@
     }
 
     // =================================================================
+    // 🖼️ ページ全体背景スライドショー初期化（14秒間隔クロスフェード）
+    // =================================================================
+    function initBgSlideshow_() {
+      const layer = document.getElementById('bgSlideLayer');
+      if (!layer || BG_SLIDESHOW_IMAGES.length === 0) return;
+
+      layer.innerHTML = '';
+      if (bgSlideshowTimer) {
+        clearInterval(bgSlideshowTimer);
+        bgSlideshowTimer = null;
+      }
+
+      const slides = BG_SLIDESHOW_IMAGES.map((item) => {
+        const img = document.createElement('img');
+        img.className = 'bg-slide';
+        img.alt = '';
+        img.decoding = 'async';
+        img.style.objectPosition = item.pos || 'center center';
+        img.dataset.candIdx = '0';
+        img.dataset.loaded = '0';
+        img.dataset.failed = '0';
+
+        img.onload = () => {
+          img.dataset.loaded = '1';
+          if (!slides.some(s => s.classList.contains('is-active'))) {
+            img.classList.add('is-active');
+          }
+        };
+
+        img.onerror = () => {
+          const nextCand = parseInt(img.dataset.candIdx || '0', 10) + 1;
+          if (nextCand < item.candidates.length) {
+            img.dataset.candIdx = String(nextCand);
+            img.src = item.candidates[nextCand];
+          } else {
+            img.dataset.failed = '1';
+            img.classList.remove('is-active');
+            img.style.display = 'none';
+          }
+        };
+
+        img.src = item.candidates[0];
+        layer.appendChild(img);
+        return img;
+      });
+
+      let currentIdx = 0;
+      bgSlideshowTimer = setInterval(() => {
+        if (document.visibilityState === 'hidden') return;
+        const availableIndices = slides
+          .map((el, i) => (el.dataset.failed !== '1' && el.dataset.loaded === '1') ? i : -1)
+          .filter(i => i !== -1);
+
+        if (availableIndices.length <= 1) return;
+
+        const curPos = availableIndices.indexOf(currentIdx);
+        const nextIdx = availableIndices[(curPos + 1) % availableIndices.length];
+
+        slides.forEach((el, i) => {
+          el.classList.toggle('is-active', i === nextIdx);
+        });
+        currentIdx = nextIdx;
+      }, BG_SLIDESHOW_INTERVAL_MS);
+    }
+
+    // =================================================================
     // 🎨 アイコン・バッジ生成（国旗 / 順位変動 / 全カラーファイター）
     // =================================================================
     function buildFlagHtml(countryCode, isSmall) {
@@ -3773,6 +4334,7 @@
 
       updateFighterFilterUI();
       loadRankingForMode(currentMode);
+      loadLatestTop8ForMode(currentMode);
 
       // シーディング画面表示中なら、キャッシュから即復元（未取得なら自動生成）
       const seedingView = document.getElementById('view-seeding');
@@ -3862,6 +4424,181 @@
       if (centerPane) centerPane.addEventListener('scroll', updateStuck, { passive: true });
       window.addEventListener('scroll', updateStuck, { passive: true });
       window.addEventListener('resize', updateStuck, { passive: true });
+    }
+
+    // =================================================================
+    // 🏆 最新回リザルト取得＆描画（PC・タブレット専用 / 水曜23時・土曜18時自動切替）
+    // =================================================================
+    function loadLatestTop8ForMode(mode, options) {
+      if (window.innerWidth < 1024) return Promise.resolve(null);
+
+      const silent = Boolean(options && options.silent);
+      const listArea = document.getElementById('top8ListArea');
+
+      if (top8Cache[mode]) {
+        if (!silent && currentMode === mode) {
+          renderTop8Panel_(top8Cache[mode]);
+        }
+        const other = mode === 'mtpr' ? 'ctpr' : 'mtpr';
+        if (!silent && !top8Cache[other]) {
+          loadLatestTop8ForMode(other, { silent: true });
+        }
+        return Promise.resolve(top8Cache[mode]);
+      }
+
+      if (!silent && currentMode === mode && listArea) {
+        listArea.innerHTML = `<div class="top8-status-msg">⏳ ${MODE_CONFIG[mode].badge} 最新回のリザルトを取得中...</div>`;
+      }
+
+      return fetch(MODE_CONFIG[mode].gasUrl + "?action=getLatestTop8")
+        .then(res => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
+        .then(data => {
+          if (!data || data.error || !data.ok) {
+            throw new Error(data?.error || "リザルトを取得できませんでした");
+          }
+          top8Cache[mode] = data;
+          if (!silent && currentMode === mode) {
+            renderTop8Panel_(data);
+            const other = mode === 'mtpr' ? 'ctpr' : 'mtpr';
+            if (!top8Cache[other]) {
+              loadLatestTop8ForMode(other, { silent: true });
+            }
+          }
+          return data;
+        })
+        .catch(err => {
+          if (!silent && currentMode === mode && listArea) {
+            listArea.innerHTML = `<div class="top8-status-msg">⚠️ リザルトの取得に失敗しました<br><span style="font-size:0.74rem; opacity:0.85;">${escapeHtml(err.message)}</span></div>`;
+          }
+          return null;
+        });
+    }
+
+    function getTopResultTierClass_(placement) {
+      const p = Number(placement) || 99;
+      if (p === 1) return "tier-1";
+      if (p === 2) return "tier-2";
+      if (p === 3) return "tier-3";
+      if (p === 4) return "tier-4";
+      if (p <= 6) return "tier-5";
+      if (p <= 8) return "tier-7";
+      if (p <= 12) return "tier-9";
+      return "tier-13";
+    }
+
+    function renderTop8Panel_(info) {
+      const titleEl = document.getElementById('top8HeadingTitle');
+      const linkEl = document.getElementById('top8EventLink');
+      const dateEl = document.getElementById('top8EventDate');
+      const entEl = document.getElementById('top8EventEntrants');
+      const listArea = document.getElementById('top8ListArea');
+      if (!listArea) return;
+
+      let periodLabel = info.periodLabel || "今回";
+      if (info.sat18SwitchMs && !isNaN(Number(info.sat18SwitchMs))) {
+        periodLabel = (Date.now() < Number(info.sat18SwitchMs)) ? "今回" : "前回";
+      }
+
+      const players = Array.isArray(info.players) ? info.players : [];
+
+      if (titleEl) titleEl.textContent = `${periodLabel}のリザルト`;
+      if (linkEl) {
+        linkEl.textContent = `#${info.numbering} ↗`;
+        linkEl.href = info.eventUrl || `https://www.start.gg/tournament/weekly-smash-party-${info.numbering}/details`;
+        linkEl.title = `${info.tournamentName || `WSP #${info.numbering}`} の start.gg リザルトを見る`;
+      }
+      if (dateEl) dateEl.textContent = info.dateStr ? `${info.dateStr} 開催` : (info.eventName || "");
+      if (entEl) {
+        entEl.textContent = info.numEntrants ? `参加 ${info.numEntrants}人` : "";
+        entEl.title = (info.rawEntrants && info.rawEntrants !== info.numEntrants)
+          ? `表裏DQ除外後の実質参加人数（登録総数: ${info.rawEntrants}人）`
+          : "実質参加人数（表裏DQ除外）";
+      }
+
+      if (players.length === 0) {
+        listArea.innerHTML = `<div class="top8-status-msg">リザルトデータがありません。</div>`;
+        return;
+      }
+
+      listArea.innerHTML = players.map(p => {
+        const pl = Number(p.placement) || 0;
+        const placeText = getOrdinal(pl);
+        const placeCls = pl === 1 ? "p1" : (pl === 2 ? "p2" : (pl === 3 ? "p3" : ""));
+        const tierCls = getTopResultTierClass_(pl);
+        const flagHtml = buildFlagHtml(p.country, true);
+        const charsHtml = [p.mainChar, p.subChar1].map(buildCharIconHtml).filter(Boolean).join("");
+        const safeDisc = escapeHtml(p.disc || "");
+        const safeName = escapeHtml(p.name || p.rawTag || "");
+
+        const hasRecord = (typeof p.wins === "number" && typeof p.losses === "number");
+        const wlHtml = hasRecord ? `<span class="top8-wl-pill" title="実戦戦績（DQ除外）">W${p.wins}-L${p.losses}</span>` : "";
+        const lostArr = Array.isArray(p.lostTo) ? p.lostTo.filter(Boolean) : [];
+        const lostText = lostArr.join(", ");
+        const lostHtml = lostText
+          ? `<span class="top8-lost-to" title="Lost to ${escapeHtml(lostText)}">Lost to <strong>${escapeHtml(lostText)}</strong></span>`
+          : "";
+        const subRowHtml = (wlHtml || lostHtml)
+          ? `<div class="top8-sub-row">${wlHtml}${lostHtml}</div>`
+          : "";
+
+        if (pl === 1) {
+          const winBadgeText = p.winCountLabel || "優勝";
+          return `
+            <div class="top8-row ${tierCls}" data-disc="${safeDisc}" data-name="${safeName}" onclick="jumpToPlayerFromTop8(this.dataset.disc, this.dataset.name)" title="クリックでランキング内の ${safeName} へ移動">
+              <div class="top8-champ-top">
+                <span class="top8-place-badge p1">1st</span>
+                <span class="top8-win-badge">👑 ${escapeHtml(winBadgeText)}</span>
+              </div>
+              <div class="top8-main-line">
+                <div class="top8-player-info">
+                  ${flagHtml}
+                  <span class="top8-player-name">${safeName}</span>
+                </div>
+                ${charsHtml ? `<div class="top8-chars">${charsHtml}</div>` : ""}
+              </div>
+              ${subRowHtml}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="top8-row ${tierCls}" data-disc="${safeDisc}" data-name="${safeName}" onclick="jumpToPlayerFromTop8(this.dataset.disc, this.dataset.name)" title="クリックでランキング内の ${safeName} へ移動">
+            <div class="top8-main-line">
+              <span class="top8-place-badge ${placeCls}">${placeText}</span>
+              <div class="top8-player-info">
+                ${flagHtml}
+                <span class="top8-player-name">${safeName}</span>
+              </div>
+              ${charsHtml ? `<div class="top8-chars">${charsHtml}</div>` : ""}
+            </div>
+            ${subRowHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function jumpToPlayerFromTop8(disc, name) {
+      const cleanDisc = String(disc || "").trim().toLowerCase();
+      const cleanName = String(name || "").trim().toLowerCase();
+      const allList = getAllData();
+      let found = null;
+      if (cleanDisc) {
+        found = allList.find(p => String(p.disc || "").trim().toLowerCase() === cleanDisc);
+      }
+      if (!found && cleanName) {
+        found = allList.find(p => String(p.name || "").trim().toLowerCase() === cleanName);
+      }
+      if (found) {
+        if (selectedFighterFilter && !doesPlayerMatchFighter_(found, selectedFighterFilter, fighterFilterIncludeSubs)) {
+          clearFighterFilter(false);
+        }
+        jumpToPlayer(found);
+      } else {
+        showToast(`ℹ️ ${name || "この選手"} は現在の ${MODE_CONFIG[currentMode].badge} ランキングに未集計です`);
+      }
     }
 
     // 🌐 start.gg 大会リンク（毎週土曜18時JST自動切替＋変則大会オーバーライド対応）を取得・反映
@@ -5817,10 +6554,18 @@
       syncThemeCheckbox();
       applyModeUI(currentMode);
       setupStickySearchObserver();
+      initBgSlideshow_();
       handleOAuthCallbackIfPresent();
       syncTabUrlParam_(currentMode);
       loadRankingForMode(currentMode);
       loadStartGGEventLink_();
+      loadLatestTop8ForMode(currentMode);
+
+      window.addEventListener('resize', () => {
+        if (window.innerWidth >= 1024 && !top8Cache[currentMode]) {
+          loadLatestTop8ForMode(currentMode);
+        }
+      });
     }
 
     if (document.readyState === 'loading') {
